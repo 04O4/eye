@@ -24,6 +24,8 @@ int NTP_TIME = 0;
 char SERIAL_BUFF[128];
 int SERIAL_BUFF_IDX = 0;
 bool LED_STATE = false;
+const int ENCRYPT_KEY_LEN = 32;
+const int UUID_LEN = 32;
 
 const char* WIFI_STATUS_NAMES[3] = { "DISCONNECTED", "CONNECTING", "CONNECTED" };
 const char* APP_STATUS_NAMES[2] = { "DISCONNECTED", "CONNECTED" };
@@ -46,6 +48,7 @@ void setup() {
   } else {
     Serial.println("< SSID IS EMPTY >");
   }
+  delay(1000);
   Serial.println("< EYE_OS STARTED >");
   print_wifi_status();
   Serial.println("< Type ? and press Enter for help >");

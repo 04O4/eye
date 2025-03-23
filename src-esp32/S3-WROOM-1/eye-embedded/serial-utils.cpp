@@ -4,10 +4,44 @@
 #include "wifi-utils.h"
 #define print_ln(x) Serial.println(x)
 
-String TOP_LINE = "__________________ EYE_OS ___________________\n";
-String BOT_LINE = "_____________________________________________\n";
+String TOP_LINE = "__ EYE_OS _____________________________________________\n";
+String BOT_LINE = "_______________________________________________________\n";
 
+bool isHexString(const String &str) {
+    // Sprawdzenie, czy ciąg składa się wyłącznie z heksadecymalnych znaków
+    for (unsigned int i = 0; i < str.length(); i++) {
+        char c = str.charAt(i);
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) {
+            return false;
+        }
+    }
+    return true;
+}
 
+void write_uuid(String uuid) {
+  if (uuid.length() != UUID_LEN) {
+    print_ln("< UUID LENGTH SHOULD BE 32 SYMBOLS >");
+    return;
+  }
+  if (!isHexString(uuid)) {
+    print_ln("< PROVIDED UUID IS NOT HEXADECIMAL >");
+    return;
+  }
+  UUID = uuid;
+  save_string_flash("UUID", uuid);
+}
+void write_encrypt_key(String key) {
+  if (key.length() != UUID_LEN) {
+    print_ln("< ENCRYPT KEY LENGTH SHOULD BE 32 SYMBOLS >");
+    return;
+  }
+  if (!isHexString(key)) {
+    print_ln("< PROVIDED ENCRYPT KEY IS NOT HEXADECIMAL >");
+    return;
+  }
+  ENCRYPT_KEY = key;
+  save_string_flash("ENCRYPT_KEY", key);
+}
 void write_wifi_ssid(String ssid) {
   disconnect_wifi();
   SSID = ssid;
@@ -40,18 +74,20 @@ void print_help() {
   print_ln(
     TOP_LINE + "\n" +
     "? -> Get Some Help (This window)\n"
-    "! [0]{}# -> Print WiFi status\n"
-    "! [1]{}# -> Print NTP Server status\n"
-    "! [2]{}# -> Print EYE APP status\n"
-    "! [3]{}# -> Print Device status\n"
-    "! [4]{}# -> Print Sensor status\n"
+    "![0]{}# -> Print WiFi status\n"
+    "![1]{}# -> Print NTP Server status\n"
+    "![2]{}# -> Print EYE APP status\n"
+    "![3]{}# -> Print Device status\n"
+    "![4]{}# -> Print Sensor status\n"
     "\n"
-    "! [a]{SSID}#     -> Write WiFi SSID\n"
-    "! [b]{PASSWORD}# -> Write WiFi PASSWORD\n"
-    "! [c]{10.0.0.2}# -> Write EYE_APP IP\n"
-    "! [d]{8080}#     -> Write EYE_APP PORT\n"
-    "! [e]{8.8.4.4}#  -> Write NTP_SRV IP\n"
-    "! [f]{123}#      -> Write NTP_SRV PORT\n" +
+    "![a]{SSID}#     -> Write WiFi SSID\n"
+    "![b]{PASSWORD}# -> Write WiFi PASSWORD\n"
+    "![c]{10.0.0.2}# -> Write EYE_APP IP\n"
+    "![d]{8080}#     -> Write EYE_APP PORT\n"
+    "![e]{8.8.4.4}#  -> Write NTP_SRV IP\n"
+    "![f]{123}#      -> Write NTP_SRV PORT\n" 
+    "![$$]{UUID}#    -> Write UUID to DEV\n" 
+    "![$$$]{KEY}#    -> Write KEY to DEV\n" +
     BOT_LINE + "\n"
   );
 }
@@ -89,6 +125,9 @@ void print_dev_status() {
     TOP_LINE + 
     "UUID        -> " + UUID + "\n" +
     "ENCRYPT_KEY -> " + ENCRYPT_KEY + "\n" +
+    // "            -> " + ENCRYPT_KEY.substring(16,16) + "\n" +
+    // "            -> " + ENCRYPT_KEY.substring(32,16) + "\n" +
+    // "            -> " + ENCRYPT_KEY.substring(48,16) + "\n" +
     BOT_LINE
   );
 }
@@ -185,6 +224,10 @@ void parse_command() {
     int num = ARGUMENT.toInt();
     if (num == 0) print_ln("< Provided Port is Wrong >");
     write_ntp_port(num); 
+  } else if (COMMAND == "$$") {
+    write_uuid(ARGUMENT);
+  } else if (COMMAND == "$$$") {
+    write_encrypt_key(ARGUMENT);
   } else {
     print_ln("< Unknown command, type ? and Enter for help >");
   }

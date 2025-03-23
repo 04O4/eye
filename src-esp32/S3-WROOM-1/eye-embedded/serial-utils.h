@@ -20,4 +20,5 @@ void write_app_ip(String ip);
 void write_app_port(int port);
 void write_ntp_ip(String ip);
 void write_ntp_port(int port);
-
+void write_encrypt_key(String key);
+void write_uuid(String uuid);

@@ -51,5 +51,8 @@ extern const char* WIFI_STATUS_NAMES[3];
 extern const char* APP_STATUS_NAMES[2];
 extern const char* NTP_STATUS_NAMES[2];
 
+extern const int ENCRYPT_KEY_LEN;
+extern const int UUID_LEN;
+
 
 
