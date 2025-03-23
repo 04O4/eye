@@ -1,0 +1,195 @@
+#include "datatypes.h"
+#include "serial-utils.h"
+#include "flash-utils.h"
+#include "wifi-utils.h"
+#define print_ln(x) Serial.println(x)
+
+String TOP_LINE = "__________________ EYE_OS ___________________\n";
+String BOT_LINE = "_____________________________________________\n";
+
+
+void write_wifi_ssid(String ssid) {
+  disconnect_wifi();
+  SSID = ssid;
+  save_string_flash("SSID", ssid);
+}
+void write_wifi_password(String password) {
+  disconnect_wifi();
+  WIFI_PASSWORD = password;
+  save_string_flash("WIFI_PASSWORD", password);
+}
+void write_app_ip(String ip) {
+  EYE_SERVER_IP = ip;
+  save_string_flash("EYE_SERVER_IP", ip);
+}
+void write_app_port(int port) {
+  EYE_SERVER_PORT = port;
+  save_int_flash("EYE_SERVER_PORT", port);
+}
+void write_ntp_ip(String ip) {
+  NTP_SERVER_IP = ip;
+  save_string_flash("NTP_SERVER_IP", ip);
+}
+void write_ntp_port(int port) {
+  NTP_SERVER_PORT = port;
+  save_int_flash("NTP_SERVER_PORT", port);
+}
+
+
+void print_help() {
+  print_ln(
+    TOP_LINE + "\n" +
+    "? -> Get Some Help (This window)\n"
+    "! [0]{}# -> Print WiFi status\n"
+    "! [1]{}# -> Print NTP Server status\n"
+    "! [2]{}# -> Print EYE APP status\n"
+    "! [3]{}# -> Print Device status\n"
+    "! [4]{}# -> Print Sensor status\n"
+    "\n"
+    "! [a]{SSID}#     -> Write WiFi SSID\n"
+    "! [b]{PASSWORD}# -> Write WiFi PASSWORD\n"
+    "! [c]{10.0.0.2}# -> Write EYE_APP IP\n"
+    "! [d]{8080}#     -> Write EYE_APP PORT\n"
+    "! [e]{8.8.4.4}#  -> Write NTP_SRV IP\n"
+    "! [f]{123}#      -> Write NTP_SRV PORT\n" +
+    BOT_LINE + "\n"
+  );
+}
+
+void print_wifi_status() {
+  print_ln(
+    TOP_LINE + 
+    "WIFI_STATUS   -> " + String(WIFI_STATUS_NAMES[WIFI_STATUS]) + "\n" +
+    "WIFI_SSID     -> " + SSID + "\n" +
+    "WIFI_PASSWORD -> " + WIFI_PASSWORD + "\n" +
+    "IP_ADDRESS    -> " + myIP + "\n" +
+    BOT_LINE
+  );
+}
+void print_ntp_status() {
+  print_ln(
+    "NTP_STATUS    -> " + String(NTP_STATUS_NAMES[NTP_STATUS]) + "\n" +
+    "NTP_IP        -> " + NTP_SERVER_IP + "\n" +
+    "NTP_PORT      -> " + String(NTP_SERVER_PORT) + "\n" +
+    "NTP_TIME      -> " + String(NTP_TIME) + "\n" +
+    BOT_LINE
+  );
+}
+void print_app_status() {
+  print_ln(
+    TOP_LINE + 
+    "EYE_STATUS      -> " + String(APP_STATUS_NAMES[APP_STATUS]) + "\n" +
+    "EYE_SERVER_IP   -> " + EYE_SERVER_IP + "\n" +
+    "EYE_SERVER_PORT -> " + String(EYE_SERVER_PORT) + "\n" +
+    BOT_LINE
+  );
+}
+void print_dev_status() {
+  print_ln(
+    TOP_LINE + 
+    "UUID        -> " + UUID + "\n" +
+    "ENCRYPT_KEY -> " + ENCRYPT_KEY + "\n" +
+    BOT_LINE
+  );
+}
+void print_sens_status() {
+  print_ln(
+    TOP_LINE + 
+    "SENS_GY_TEMP -> " + "0" + "\n" +
+    BOT_LINE
+  );
+}
+
+void serial_read() {
+  while (Serial.available()) {
+    char c = Serial.read();
+    
+    if (SERIAL_BUFF_IDX >= 128) {
+      SERIAL_BUFF_IDX = 0;
+      memset(SERIAL_BUFF, 0, sizeof(SERIAL_BUFF));
+      print_ln("< SERIAL_BUFF OVERFLOW, type command again >");
+    } else {
+      SERIAL_BUFF[SERIAL_BUFF_IDX] = c;
+      SERIAL_BUFF_IDX++;
+      if (c == '\n') {
+        parse_command();
+      }
+    }
+  }
+}
+void parse_command() {
+  // USE SERIAL_BUFF
+  if (strchr(SERIAL_BUFF, '?')) {
+    print_help();
+    memset(SERIAL_BUFF, 0, sizeof(SERIAL_BUFF));
+    SERIAL_BUFF_IDX=0;
+    return;
+  }
+
+  String COMMAND = "";
+  String ARGUMENT = "";
+
+  if (strchr(SERIAL_BUFF, '!') == NULL || strchr(SERIAL_BUFF, '#') == NULL) {
+    print_ln("< Wrong command syntax, type ? for help >");
+    print_ln("< You typed: "+String(SERIAL_BUFF)+" >");
+    memset(SERIAL_BUFF, 0, sizeof(SERIAL_BUFF));
+    SERIAL_BUFF_IDX=0;
+    return;
+  }
+
+  char *startBrackets = strchr(SERIAL_BUFF, '[');
+  char *endBrackets = strchr(SERIAL_BUFF, ']');
+  char *startCurly = strchr(SERIAL_BUFF, '{');
+  char *endCurly = strchr(SERIAL_BUFF, '}');
+
+  char bracketsContent[128] = {0};
+  char curlyContent[128] = {0};
+
+  if (startBrackets && endBrackets && startBrackets < endBrackets) {
+    strncpy(bracketsContent, startBrackets + 1, endBrackets - startBrackets - 1);
+    bracketsContent[endBrackets - startBrackets - 1] = '\0';
+  }
+
+  if (startCurly && endCurly && startCurly < endCurly) {
+    strncpy(curlyContent, startCurly + 1, endCurly - startCurly - 1);
+    curlyContent[endCurly - startCurly - 1] = '\0';
+  }
+
+  COMMAND = String(bracketsContent);
+  ARGUMENT = String(curlyContent);
+
+  if (COMMAND == "0") {
+    print_wifi_status();
+  } else if (COMMAND == "1") {
+    print_ntp_status();
+  } else if (COMMAND == "2") {
+    print_app_status();
+  } else if (COMMAND == "3") {
+    print_dev_status();
+  } else if (COMMAND == "4") {
+    print_sens_status();
+  } else if (COMMAND == "a") {
+    write_wifi_ssid(ARGUMENT);
+  } else if (COMMAND == "b") {
+    write_wifi_password(ARGUMENT);
+  } else if (COMMAND == "c") {
+    write_app_ip(ARGUMENT);
+  } else if (COMMAND == "d") {
+    int num = ARGUMENT.toInt();
+    if (num == 0) print_ln("< Provided Port is Wrong >");
+    write_app_port(num); 
+  } else if (COMMAND == "e") {
+     write_ntp_ip(ARGUMENT); 
+  } else if (COMMAND == "f") {
+    int num = ARGUMENT.toInt();
+    if (num == 0) print_ln("< Provided Port is Wrong >");
+    write_ntp_port(num); 
+  } else {
+    print_ln("< Unknown command, type ? and Enter for help >");
+  }
+  memset(SERIAL_BUFF, 0, sizeof(SERIAL_BUFF));
+  SERIAL_BUFF_IDX=0;
+}
+
+
+
