@@ -14,7 +14,7 @@ void connect_to_wifi() {
   }
   Serial.print("\n");
   if (WiFi.status() == WL_CONNECTED) {
-    myIP = String(WiFi.localIP());
+    myIP = String(WiFi.localIP().toString());
     WIFI_STATUS = WIFI_CONNECTED;
   } else {
     WIFI_STATUS = WIFI_DISCONNECTED;
@@ -39,7 +39,7 @@ void reconnect_to_wifi() {
     WIFI_STATUS = WIFI_CONNECTING;
   }
   if (WiFi.status() == WL_CONNECTED) {
-    myIP = String(WiFi.localIP());
+    myIP = String(WiFi.localIP().toString());
     WIFI_STATUS = WIFI_CONNECTED;
   } else {
     WIFI_STATUS = WIFI_DISCONNECTED;

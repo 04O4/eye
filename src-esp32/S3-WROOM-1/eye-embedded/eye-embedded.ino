@@ -68,7 +68,7 @@ void thread_0() {
     if (CNT % 128 == 0) check_wifi_connection_status();
     if (CNT % 256 == 0 && WIFI_STATUS == WIFI_DISCONNECTED) { reconnect_to_wifi(); }
     if (CNT % 512 == 0) {
-      if (WIFI_STATUS == WIFI_DISCONNECTED) {
+      if (WIFI_STATUS == WIFI_DISCONNECTED || WIFI_STATUS == WIFI_CONNECTING) {
       LED_STATE = !LED_STATE;
       digitalWrite(LED, LED_STATE);
       } else if (WIFI_STATUS == WIFI_CONNECTED) {
