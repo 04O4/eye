@@ -131,7 +131,7 @@ void parse_command() {
 
   if (strchr(SERIAL_BUFF, '!') == NULL || strchr(SERIAL_BUFF, '#') == NULL) {
     print_ln("< Wrong command syntax, type ? for help >");
-    print_ln("< You typed: "+String(SERIAL_BUFF)+" >");
+    print_ln("< You typed: "+ ((String(SERIAL_BUFF)).replace("\n","")) +" >");
     memset(SERIAL_BUFF, 0, sizeof(SERIAL_BUFF));
     SERIAL_BUFF_IDX=0;
     return;

@@ -5,12 +5,14 @@ void connect_to_wifi() {
   WiFi.disconnect();
   WiFi.begin(SSID.c_str(), WIFI_PASSWORD.c_str());
   int attempt = 0;
+  Serial.println("CONNECTING");
   while(WiFi.status() != WL_CONNECTED && attempt < WIFI_CONNECT_ATTEMPTS) {
     delay(500);
     Serial.print(".");
     attempt++;
     WIFI_STATUS = WIFI_CONNECTING;
   }
+  Serial.print("\n");
   if (WiFi.status() == WL_CONNECTED) {
     myIP = String(WiFi.localIP());
     WIFI_STATUS = WIFI_CONNECTED;
