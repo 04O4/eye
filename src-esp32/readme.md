@@ -12,5 +12,6 @@ https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32
 2. Parsowanie wejść  
 3. input -> [/> ]  
 4. log <> -> ()  
-5. HTTP REQUEST INTERVAL  
-6. ADD REBOOT COMMAND  
+5. NTP CLIENT CONNECTION   
+6. HTTP REQUEST INTERVAL  
+7. ADD REBOOT COMMAND  
