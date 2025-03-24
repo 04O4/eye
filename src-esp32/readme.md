@@ -6,5 +6,10 @@ https://www.electroniclinic.com/firebeetle-2-esp32-s3-wroom-1-getting-started-tu
   
 ### IDE Preferences URL    
 https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json  
-    
-
+      
+## TODO LIST  
+1. Znaki wykluczone !#[]{}  
+2. Parsowanie wejść  
+3. input -> [/> ]  
+4. log <> -> ()  
+5. HTTP REQUEST INTERVAL  
