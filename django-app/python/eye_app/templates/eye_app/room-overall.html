@@ -2,6 +2,46 @@
 {% block side_panel %} {% include 'eye_app/side_panel.html' %} {% endblock %}
 {% block main %}
 
-    <h3 style="text-align:center">Room Overall</h3>
+<div class="col bg-body-secondary rounded me-4 p-4">
+    <h1>Widok Ogólny</h1>
+    <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-2">
+        <table class="table w-auto">
+            <thead>
+                <tr>
+                    <th>Nazwa Pomiaru</th>
+                    <th>Stan</th>
+                    <th>Wartość Pomiaru</th>
+                </tr>
+            </thead>
+            <tbody class="table-group-divider">
+                <tr>
+                    <td>Temperatura</td>
+                    <td class="text-success">Dobry <span class="bi bi-emoji-smile"></span></td>
+                    <td>23°C</td>
+                </tr>
+                <tr>
+                    <td>SiO2</td>
+                    <td class="text-success">Dobry <span class="bi bi-emoji-smile"></span></td>
+                    <td>5ug/m3</td>
+                </tr>
+                <tr>
+                    <td>O2</td>
+                    <td class="text-success">Dobry <span class="bi bi-emoji-smile"></span></td>
+                    <td><span class="placeholder-glow"><span class="placeholder col-3"></span></span></td>
+                </tr>
+                <tr>
+                    <td><span class="placeholder-glow"><span class="placeholder col-7"></span></span></td>
+                    <td class="text-warning">Średni <span class="bi bi-emoji-neutral"></span></td>
+                    <td><span class="placeholder-glow"><span class="placeholder col-5"></span></span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <hr>
+    <h3>Opis</h3>
+    <div class="bg-body-tertiary p-2 rounded w-50 mt-3">
+        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Molestiae quidem modi ex velit ea quas fugit impedit est sed dolor nulla vero cum qui, exercitationem aperiam in, officiis aut hic?</p>
+    </div>
+</div>
 
 {% endblock %}

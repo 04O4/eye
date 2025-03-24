@@ -1,14 +1,20 @@
 {% block aside %}
-    <h2>You can't do that beacuse you do not have required permissions.</h2>
-    <ul>
-    <li><a href="{% url 'main' %}">Main</a></li>
-    <li><a href="{% url 'room_actions' %}">Room Actions</a></li>
-    <li><a href="{% url 'room_advanced' %}">Room Advanced</a></li>
-    <li><a href="{% url 'room_details' %}">Room Details</a></li>
-    <li><a href="{% url 'room_device' %}">Room Device</a></li>
-    <li><a href="{% url 'room_edit' %}">Room Edit</a></li>
-    <li><a href="{% url 'room_manage_access' %}">Room Manage Access</a></li>
-    <li><a href="{% url 'room_names' %}">Room Names</a></li>
-    <li><a href="{% url 'room_overall' %}">Room Overall</a></li>
-</ul>
+<div class="col-sm-2 bg-body-tertiary rounded mx-4 p-4">
+    <div class="btn-group-vertical my-2 w-100" role="group">
+        <a type="button" class="btn btn-outline-light text-start" href="{% url 'room_edit' %}">Edytuj Pomieszczenie</a>
+        <a type="button" class="btn btn-outline-light text-start" href="{% url 'room_manage_access' %}">Zarządzanie Dostępem</a>
+    </div>
+    <hr>
+    <div class="btn-group-vertical my-2 w-100" role="group">
+        <a type="button" class="btn btn-outline-light text-start" href="{% url 'room_overall' %}">Widok Ogólny</a>
+        <a type="button" class="btn btn-outline-light text-start" href="{% url 'room_advanced' %}">Widok Zaawansowany</a>
+    </div>
+    <hr>
+    <div class="btn-group-vertical my-2 w-100" role="group">
+        <a type="button" class="btn btn-outline-light text-start" href="{% url 'room_names' %}">Ustawienia Pojęć</a>
+        <a type="button" class="btn btn-outline-light text-start" href="{% url 'room_device' %}">Ustawienia Urządzenia</a>
+        <a type="button" class="btn btn-outline-light text-start" href="{% url 'room_actions' %}">Ustawienia Akcji</a>
+        <a type="button" class="btn btn-outline-light text-start" href="{% url 'room_details' %}">Ustawienia Detali</a>
+    </div>
+</div>
 {% endblock %}

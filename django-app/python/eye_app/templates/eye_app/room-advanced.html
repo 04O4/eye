@@ -2,6 +2,28 @@
 {% block side_panel %} {% include 'eye_app/side_panel.html' %} {% endblock %}
 {% block main %}
 
-    <h3 style="text-align:center">Room Advanced</h3>
+<div class="col bg-body-secondary rounded me-4 p-4">
+    <h1>Widok Zaawansowany</h1>
+    <p>[ Przediał Czasowy ]</p>
+    <hr>
+
+    <div class="bg-body-tertiary p-2 rounded mt-4 pb-3" style="display: inline-block">
+        <h5>Temperatura:</h5>
+        <span>Obecnie: status</span><br>
+        <span>Wykres:</span><br>
+        <div class="placeholder placeholder-wave bg-secondary rounded" style="width: 500px; height: 300px;"></div><br>
+        <span>Min: wartość, czas</span><br>
+        <span>Max: wartość, czas</span>
+    </div><br>
+
+    <div class="bg-body-tertiary p-2 rounded mt-4 pb-3" style="display: inline-block">
+        <h5>CO2:</h5>
+        <span>Obecnie: status</span><br>
+        <span>Wykres:</span><br>
+        <div class="placeholder placeholder-wave bg-secondary rounded" style="width: 500px; height: 300px;"></div><br>
+        <span>Min: wartość, czas</span><br>
+        <span>Max: wartość, czas</span>
+    </div>
+</div>
 
 {% endblock %}

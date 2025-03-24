@@ -1,7 +1,62 @@
-room-details.html{% extends 'eye_app/base.html' %}
+{% extends 'eye_app/base.html' %}
 {% block side_panel %} {% include 'eye_app/side_panel.html' %} {% endblock %}
 {% block main %}
 
-    <h3 style="text-align:center">Room Manage Access</h3>
+<div class="col bg-body-secondary rounded me-4 p-4">
+    <h1>Zarządzanie Dostępem</h1>
+    <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-2">
+        <table class="table w-auto">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Imię</th>
+                    <th>Nazwisko</th>
+                    <th>Grupa</th>
+                    <th>Akcja</th>
+                </tr>
+            </thead>
+            <tbody class="table-group-divider">
+                <tr>
+                    <td>0</td>
+                    <td>Abc</td>
+                    <td>Abc</td>
+                    <td>View</td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a type="button" class="btn btn-primary">Edit</a>
+                            <a type="button" class="btn btn-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>Root</td>
+                    <td>Root</td>
+                    <td>Full</td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a type="button" class="btn btn-primary">Edit</a>
+                            <a type="button" class="btn btn-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <hr>
+    <div class="bg-body-tertiary p-2 rounded w-50 mt-4 pb-3">
+        <p>Lista Użytkowników:</p>
+        <div class="input-group mb-3 w-50">
+            <span class="input-group-text">[ ]</span>
+            <input type="text" class="form-control">
+        </div>
+        <p>Grupa:</p>
+        <div class="input-group mb-3 w-50">
+            <span class="input-group-text">[ ]</span>
+            <input type="text" class="form-control">
+        </div>
+        <button type="button" class="btn btn-light mt-2"><span class="bi bi-plus"></span> Dodaj</button>
+    </div>
+</div>
 
 {% endblock %}

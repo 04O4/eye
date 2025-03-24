@@ -2,6 +2,20 @@
 {% block side_panel %} {% include 'eye_app/side_panel.html' %} {% endblock %}
 {% block main %}
 
-    <h3 style="text-align:center">Room Edit</h3>
+<div class="col bg-body-secondary rounded me-4 p-4">
+    <h1>Edytuj Pomieszczenie</h1>
+    <hr>
+    <div class="bg-body-tertiary p-2 rounded w-50 mt-4 pb-3">
+        <p>Nazwa Pomieszczenia:</p>
+        <div class="input-group mb-3 w-50">
+            <input type="text" class="form-control" placeholder="Nowa Nazwa Pomieszczenia">
+        </div>
+        <p><span class="placeholder-glow"><span class="placeholder placeholder-glow col-2"></span></span> :</p>
+        <div class="input-group mb-3 w-50">
+            <input type="text" class="form-control" disabled>
+        </div>
+        <button type="button" class="btn btn-light mt-2"><span class="bi bi-floppy"></span> Zapisz</button>
+    </div>
+</div>
 
 {% endblock %}
