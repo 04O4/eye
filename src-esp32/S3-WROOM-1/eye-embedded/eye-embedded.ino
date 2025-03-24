@@ -4,6 +4,7 @@
 #include "flash-utils.h"
 #include "wifi-utils.h"
 #include "serial-utils.h"
+#include "ntp-utils.h"
 
 String SSID = "";
 String WIFI_PASSWORD = "";
@@ -27,6 +28,7 @@ bool LED_STATE = false;
 const int ENCRYPT_KEY_LEN = 32;
 const int UUID_LEN = 32;
 
+
 const char* WIFI_STATUS_NAMES[3] = { "DISCONNECTED", "CONNECTING", "CONNECTED" };
 const char* APP_STATUS_NAMES[2] = { "DISCONNECTED", "CONNECTED" };
 const char* NTP_STATUS_NAMES[2] = { "DISCONNECTED", "CONNECTED" };
@@ -36,22 +38,22 @@ void setup() {
   pinMode(LED, OUTPUT);
   delay(1000);
 
-  Serial.println("< WELCOME TO THE EYE_OS >");
-  Serial.println("< BEGIN FLASH >");
+  Serial.println("( WELCOME TO THE EYE_OS )");
+  Serial.println("( BEGIN FLASH )");
   FLASH.begin("flash_memory", false);  // false = rw, true = r
-  Serial.println("< LOAD FLASH >");
+  Serial.println("( LOAD FLASH )");
   load_flash();
   
   if (SSID != "") {
-    Serial.println("< CONNECT TO WIFI >");
+    Serial.println("( CONNECT TO WIFI )");
     connect_to_wifi();
   } else {
-    Serial.println("< SSID IS EMPTY >");
+    Serial.println("( SSID IS EMPTY )");
   }
   delay(1000);
-  Serial.println("< EYE_OS STARTED >");
+  Serial.println("( EYE_OS STARTED )");
   print_wifi_status();
-  Serial.println("< Type ? and press Enter for help >");
+  Serial.println("( Type ? and press Enter for help )");
   // std::thread t0(thread_0);
   // std::thread t1(thread_1);
 
@@ -67,6 +69,7 @@ void thread_0() {
   */
   int CNT = 0;
   while (true) {
+    if (NTP_STATUS == NTP_DISCONNECTED && WIFI_STATUS == WIFI_CONNECTED) ntp_init();
     serial_read();
     if (CNT % 128 == 0) check_wifi_connection_status();
     if (CNT % 256 == 0 && WIFI_STATUS == WIFI_DISCONNECTED) { reconnect_to_wifi(); }
@@ -77,6 +80,9 @@ void thread_0() {
       } else if (WIFI_STATUS == WIFI_CONNECTED) {
         digitalWrite(LED, HIGH);
       }
+    }
+    if (CNT % 4096 == 0) {
+      ntp_update();
     }
     CNT++;
     

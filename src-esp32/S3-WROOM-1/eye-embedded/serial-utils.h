@@ -22,3 +22,7 @@ void write_ntp_ip(String ip);
 void write_ntp_port(int port);
 void write_encrypt_key(String key);
 void write_uuid(String uuid);
+int char_counter(String str, char c);
+void reboot_system();
+bool validate_ip_address(String ip);
+bool validate_port(int port);

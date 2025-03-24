@@ -1,4 +1,7 @@
 #include <Preferences.h>
+#include "esp_system.h"
+#include <NTPClient.h>
+#include <WiFiUdp.h>
 
 #define LED LED_BUILTIN
 #define BAUDRATE 9600
@@ -22,6 +25,7 @@ extern int WIFI_CONNECT_ATTEMPTS;
 
 extern String myIP;
 extern int NTP_TIME;
+
 extern char SERIAL_BUFF[128];
 extern int SERIAL_BUFF_IDX;
 
