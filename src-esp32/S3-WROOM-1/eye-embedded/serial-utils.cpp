@@ -64,7 +64,7 @@ void write_wifi_password(String password) {
 }
 
 bool validate_ip_address(String ip) {
-  if (char_counter(ip, '.')) {
+  if (char_counter(ip, '.') != 3) {
     print_ln("( PROVIDED IP ADDRES IS NOT VALID )");
     return false;
   }
@@ -72,6 +72,7 @@ bool validate_ip_address(String ip) {
   for (int i = 0; i < ip.length(); i++) {
     if (ip.charAt(i) == '.') {
       String octet = ip.substring(tmp, i);
+      print_ln(octet);
       tmp = i + 1;
       if(octet.length() == 0 || octet.toInt() > 255 || octet.toInt() < 0) {
         print_ln("( PROVIDED IP ADDRES IS NOT VALID )");
@@ -143,6 +144,7 @@ void print_wifi_status() {
 }
 void print_ntp_status() {
   print_ln(
+    TOP_LINE +
     "NTP_STATUS    -> " + String(NTP_STATUS_NAMES[NTP_STATUS]) + "\n" +
     "NTP_IP        -> " + NTP_SERVER_IP + "\n" +
     "NTP_PORT      -> " + String(NTP_SERVER_PORT) + "\n" +
