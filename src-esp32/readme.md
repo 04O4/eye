@@ -13,3 +13,4 @@ https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32
 3. input -> [/> ]  
 4. log <> -> ()  
 5. HTTP REQUEST INTERVAL  
+6. ADD REBOOT COMMAND  
