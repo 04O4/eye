@@ -14,14 +14,6 @@ void ntp_init() {
         NTP_CLIENT = new NTPClient(UDP, serverIP, 3600, 60000); // Inicjalizacja NTPClient z serwerem
         NTP_CLIENT->begin();
         delay(500);
-
-        if (NTP_CLIENT->isTimeSet()) {
-            NTP_STATUS = NTP_CONNECTED;
-            Serial.println("( NTP CONNECTED )");
-        } else {
-            NTP_STATUS = NTP_DISCONNECTED;
-            Serial.println("( NTP UNABLE TO CONNECT )");
-        }
     } else {
         Serial.println("( NTP SERVER IP IS EMPTY )");
     }
@@ -37,5 +29,12 @@ unsigned long ntp_epoch_ms() {
   return NTP_CLIENT->getEpochTime() * 1000;
 }
 void ntp_update() {
+  if (NTP_CLIENT->isTimeSet()) {
+      NTP_STATUS = NTP_CONNECTED;
+      Serial.println("( NTP CONNECTED )");
+  } else {
+      NTP_STATUS = NTP_DISCONNECTED;
+      Serial.println("( NTP UNABLE TO CONNECT )");
+  }
   NTP_CLIENT->update();
 }
