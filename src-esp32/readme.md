@@ -17,8 +17,8 @@ https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32
 // 7. ADD REBOOT COMMAND  
   
 ## NTP  
-tempus1.gum.gov.pl -> 212.244.36.227  
-tempus2.gum.gov.pl -> 212.244.36.228  
+tempus1.gum.gov.pl -> 194.146.251.100  
+tempus2.gum.gov.pl -> 194.146.251.101  
   
 ### HTTP POST EXAMPLE BODY  
 ```json
