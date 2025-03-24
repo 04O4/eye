@@ -15,3 +15,30 @@ https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32
 5. NTP CLIENT CONNECTION   
 6. HTTP REQUEST INTERVAL  
 7. ADD REBOOT COMMAND  
+  
+### HTTP POST EXAMPLE BODY  
+```json
+{
+    "dev_uuid": "000000000",
+    "dev_addr": "000000000",
+    "time_epoch": 00000000,
+    "command": "post",
+    "data": {
+        "sensors": [
+            {
+                "name": "MLX90614", "id": 0, 
+                "readings": {
+                    "tempK": 230
+                }
+            },
+            {
+                "name": "MLX90614", "id": 1, 
+                "readings": {
+                    "tempK": 230
+                }
+            }
+        ]
+    }
+
+}
+```
