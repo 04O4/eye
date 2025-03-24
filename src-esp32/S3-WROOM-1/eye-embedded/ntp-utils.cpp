@@ -6,8 +6,16 @@
 WiFiUDP UDP;
 NTPClient* NTP_CLIENT = nullptr;
 
+void cleanupNTP() {
+    if (NTP_CLIENT != nullptr) {
+        delete NTP_CLIENT;
+        NTP_CLIENT = nullptr;
+    }
+}
+
 void ntp_init() {
-    Serial.println("( CONNECTING TO NTP SERVER )");
+    cleanupNTP();
+    // Serial.println("( CONNECTING TO NTP SERVER )");
 
     if (NTP_SERVER_IP.length() > 0) {
         const char* serverIP = NTP_SERVER_IP.c_str(); // Konwersja String na const char*
@@ -19,12 +27,7 @@ void ntp_init() {
     }
 }
 
-void cleanupNTP() {
-    if (NTP_CLIENT != nullptr) {
-        delete NTP_CLIENT;
-        NTP_CLIENT = nullptr;
-    }
-}
+
 unsigned long ntp_epoch_ms() {
   return NTP_CLIENT->getEpochTime() * 1000;
 }

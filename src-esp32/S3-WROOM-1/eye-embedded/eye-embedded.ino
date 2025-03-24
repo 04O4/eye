@@ -50,6 +50,7 @@ void setup() {
   } else {
     Serial.println("( SSID IS EMPTY )");
   }
+  if (WIFI_STATUS == WIFI_CONNECTED) ntp_init();
   delay(1000);
   Serial.println("( EYE_OS STARTED )");
   print_wifi_status();
@@ -69,8 +70,9 @@ void thread_0() {
   */
   int CNT = 0;
   while (true) {
-    if (CNT % 4096 && NTP_STATUS == NTP_DISCONNECTED && WIFI_STATUS == WIFI_CONNECTED) ntp_init();
     serial_read();
+    if (CNT % 65536 && NTP_STATUS == NTP_DISCONNECTED && WIFI_STATUS == WIFI_CONNECTED) ntp_init();
+
     if (CNT % 128 == 0) check_wifi_connection_status();
     if (CNT % 256 == 0 && WIFI_STATUS == WIFI_DISCONNECTED) { reconnect_to_wifi(); }
     if (CNT % 512 == 0) {
@@ -81,7 +83,7 @@ void thread_0() {
         digitalWrite(LED, HIGH);
       }
     }
-    if (NTP_STATUS == NTP_CONNECTED && CNT % 65536 == 0) {
+    if (NTP_STATUS == NTP_CONNECTED && CNT % 65537 == 0) {
       ntp_update();
     }
     CNT++;

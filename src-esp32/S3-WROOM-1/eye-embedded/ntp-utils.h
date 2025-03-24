@@ -5,3 +5,4 @@
 void ntp_init();
 void ntp_update();
 unsigned long ntp_epoch_ms();
+void cleanupNTP();
