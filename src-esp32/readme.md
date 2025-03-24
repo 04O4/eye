@@ -25,6 +25,7 @@ tempus2.gum.gov.pl -> 212.244.36.228
 {
     "dev_uuid": "000000000",
     "dev_addr": "000000000",
+    "dev_mac": "00000000",
     "time_epoch": 00000000,
     "command": "post",
     "data": {
