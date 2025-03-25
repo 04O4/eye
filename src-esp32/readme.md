@@ -16,6 +16,11 @@ https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32
 6. HTTP REQUEST INTERVAL  
 // 7. ADD REBOOT COMMAND  
   
+## PINOUT  
+SPI: SCK 17, MOSI 15, MISO 16  
+I2C: SCL 2, SDA 1  
+UART: TX 43, RX 44  
+  
 ## NTP  
 tempus1.gum.gov.pl -> 194.146.251.100  
 tempus2.gum.gov.pl -> 194.146.251.101  
