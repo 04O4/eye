@@ -1,26 +1,22 @@
+#include "datatypes.h"
 
-String get_mlx90614() {
-  return String(
-    "         {"
-    "             \"name\": \"MLX90614\", \"id\": 0,"
-    "             \"readings\": {\"tempK\": 230}"
-    "         },"
-  );
-}
+#ifndef DATA_UTILS_H
+#define DATA_UTILS_H
+#endif
 
-String make_json() {
-    return String(
-        "{"
-        " \"dev_uuid\": \"000000000\"," 
-        " \"dev_addr\": \"000000000\"," 
-        " \"dev_mac\": \"00000000\"," 
-        " \"time_epoch\": " + get_ntp_time() + "," 
-        " \"command\": \"post\"," 
-        " \"data\": {"
-        "     \"sensors\": [" +
-              get_mlx90614() +
-        "     ]"
-        " }"
-        "}" 
-    );
+class Sensor
+{
+  public:
+    E_DEVICE_TYPE DEVICE_TYPE;
+    String DEVICE_NAME;
+    E_COM_INTERFACE COM_INTERFACE;
+    int DEVICE_NUM;
+    int DEVICE_ID;
+    void init();
+    bool scan();
+    String read();
+    void update();
+  private:
+    String CURRENT_STATE;
+
 }
