@@ -2,7 +2,14 @@
 {% block side_panel %} {% include 'eye_app/side_panel.html' %} {% endblock %}
 {% block main %}
 
-<div class="col bg-body-secondary rounded me-4 p-4">
+<div class="col position-relative bg-body-secondary rounded me-4 p-4">
+    
+    <div class="position-absolute top-0 end-0 bg-body-secondary p-4 rounded z-1 text-end">
+        <div class="px-4 pt-3 pb-2 bg-body-tertiary rounded">
+            <h1>C122</h1>
+        </div>
+    </div>
+
     <h1>Zarządzanie Dostępem</h1>
     <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-2">
         <table class="table w-auto">
