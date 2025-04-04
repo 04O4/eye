@@ -13,22 +13,38 @@
     </div>
 
     <h1>Widok Zaawansowany</h1>
-    <p>[ Przediał Czasowy ]</p>
-    <hr>
+    <span>Przediał Czasowy:</span><br>
+    <select class="form-select w-auto">
+        <option>1 Godzina</option>
+        <option>6 Godziny</option>
+        <option>24 Godziny</option>
+        <option>7 Dni</option>
+        <option>1 Miesiąc</option>
+      </select>
+    <br><hr>
 
-    <div class="bg-body-tertiary p-2 rounded mt-4 pb-3" style="display: inline-block">
+    <div class="bg-body-tertiary p-2 rounded mt-4 pb-3 me-3" style="display: inline-block">
         <h5>Temperatura:</h5>
-        <span>Obecnie: status</span><br>
-        <span>Wykres:</span><br>
+        <span>Obecnie: </span><span class="text-success">status</span><br>
+        <span><small>Wykres:</small></span><br>
         <div class="placeholder placeholder-wave bg-secondary rounded" style="width: 500px; height: 300px;"></div><br>
         <span>Min: wartość, czas</span><br>
         <span>Max: wartość, czas</span>
-    </div><br>
+    </div>
 
-    <div class="bg-body-tertiary p-2 rounded mt-4 pb-3" style="display: inline-block">
+    <div class="bg-body-tertiary p-2 rounded mt-4 pb-3 me-3" style="display: inline-block">
         <h5>CO2:</h5>
-        <span>Obecnie: status</span><br>
-        <span>Wykres:</span><br>
+        <span>Obecnie: </span><span class="text-warning">status</span><br>
+        <span><small>Wykres:</small></span><br>
+        <div class="placeholder placeholder-wave bg-secondary rounded" style="width: 500px; height: 300px;"></div><br>
+        <span>Min: wartość, czas</span><br>
+        <span>Max: wartość, czas</span>
+    </div>
+
+    <div class="bg-body-tertiary p-2 rounded mt-4 pb-3 me-3" style="display: inline-block">
+        <h5>Wartość:</h5>
+        <span>Obecnie: </span><span class="text-danger">status</span><br>
+        <span><small>Wykres:</small></span><br>
         <div class="placeholder placeholder-wave bg-secondary rounded" style="width: 500px; height: 300px;"></div><br>
         <span>Min: wartość, czas</span><br>
         <span>Max: wartość, czas</span>
