@@ -3,12 +3,13 @@
 {% block main %}
 
 <div class="container rounded bg-body-secondary pb-4 pt-4 w-auto">
-    <button type="button" class="btn btn-light"><span class="bi bi-plus-square"></span> Dodaj Nowe
-        Pomieszczenie</button>
 
+    <!--przycisk dodania pokoju, todo: dodać modalne okienko/funkcję dodawania pokoju-->
+    <button type="button" class="btn btn-light"><span class="bi bi-plus-square"></span> Dodaj Nowe Pomieszczenie</button>
+
+    <!--menu filtrowania pokojów, todo: dodać funkcjonalność filtrowania-->
     <span class="bi bi-funnel ps-3"></span>
     <span>Filtruj:</span>
-
     <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
         <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" checked>
         <label class="btn btn-outline-light" for="btnradio1">Wszystkie</label>
@@ -22,9 +23,11 @@
 
     <p class="pt-4 pb-0">Dostępne Pomieszczenia (Alfabetycznie):</p>
 
+    <!--div zawierający pokoje-->
     <div class="container bg-body rounded">
         <div class="row">
 
+            <!--komórka div reprezentująca pokój, todo: połączyć dynamicznie hrefy i pomiary-->
             <div class="col-3 py-3">
                 <div class="card card-body bg-body-tertiary">
                     <table class="table">
@@ -51,6 +54,7 @@
                 </div>
             </div>
 
+            <!--komórka div reprezentująca pokój, placeholder-->
             <div class="col-3 py-3">
                 <div class="card card-body">
                     <table class="table">
