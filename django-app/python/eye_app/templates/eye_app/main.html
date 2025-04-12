@@ -4,8 +4,31 @@
 
 <div class="container rounded bg-body-secondary pb-4 pt-4 w-auto">
 
-    <!--przycisk dodania pokoju, todo: dodać modalne okienko/funkcję dodawania pokoju-->
-    <button type="button" class="btn btn-light"><span class="bi bi-plus-square"></span> Dodaj Nowe Pomieszczenie</button>
+    <!--przycisk dodania pokoju, todo: dodać modal/funkcję dodawania pokoju-->
+    <button type="button" class="btn btn-light" data-bs-toggle="modal" data-bs-target="#addRoom"><span class="bi bi-plus-square"></span> Dodaj Nowe Pomieszczenie</button>
+
+    <!-- modal -->
+    <div class="modal fade" id="addRoom">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h4 class="modal-title">Dodanie Pomieszczenia</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    WIP
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span class="bi bi-plus-square"></span> Dodaj</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span class="bi bi-x-square"></span> Anuluj</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
 
     <!--menu filtrowania pokojów, todo: dodać funkcjonalność filtrowania-->
     <span class="bi bi-funnel ps-3"></span>

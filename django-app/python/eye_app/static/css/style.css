@@ -18,3 +18,10 @@ body {
     background-color: inherit !important; /* Applies bg-body-tertiary to all cells */
     padding-right: 2em;
 }
+
+.table tr:last-child td,
+.table tr:last-child th {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}

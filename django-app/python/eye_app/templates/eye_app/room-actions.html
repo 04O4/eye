@@ -10,8 +10,132 @@
         </div>
     </div>
 
-    <h1>Room Actions</h1>
+    <h1>Room Actions</h1><br>
+
+    <!--przycisk dodania pokoju, todo: dodać modal/funkcję dodawania pokoju-->
+    <button type="button" class="btn btn-light" data-bs-toggle="modal" data-bs-target="#addRoom"><span
+            class="bi bi-plus-square"></span> Dodaj Nową Akcję</button>
+
+    <!-- modal -->
+    <div class="modal fade" id="addRoom">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h4 class="modal-title">Dodanie Nowej Akcji</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="rounded-table-container p-2 pb-0 rounded mt-2 w-100">
+                        <table class="table align-middle table-borderless">
+                            <tr>
+                                <td colspan="2">
+                                    <select class="form-select">
+                                        <option hidden selected>Typ Pomiaru</option>
+                                        <option>Temperatura</option>
+                                        <option>Wilgotność</option>
+                                        <option>CO2</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number" class="form-control" placeholder="Min">
+                                </td>
+                                <td>
+                                    <input type="number" class="form-control" placeholder="Max">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input type="text" class="form-control" placeholder="IP">
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control" placeholder="Port">
+                                </td>
+                                <td colspan="2">
+                                    <input type="text" class="form-control" placeholder="URL">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <select class="form-select">
+                                        <option hidden selected>PUT/POST</option>
+                                        <option>PUT</option>
+                                        <option>POST</option>
+                                    </select>
+                                </td>
+                                <td colspan="2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" value="" id="checkDefault">
+                                        <label class="form-check-label" for="checkDefault">SendBody?</label>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span
+                            class="bi bi-plus-square"></span> Dodaj</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span
+                            class="bi bi-x-square"></span> Anuluj</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
     <hr>
+
+    <!--todo: dynamicznie w db-->
+    <h3>Istniejące Akcje</h3>
+
+    <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-2">
+        <table class="table w-auto">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Typ Pomiaru</th>
+                    <th>Min-Max</th>
+                    <th>IP</th>
+                    <th>Port</th>
+                    <th>URL</th>
+                    <th>Akcja</th>
+                </tr>
+            </thead>
+            <tbody class="table-group-divider">
+                <tr>
+                    <td>0</td>
+                    <td>Temperatura </td>
+                    <td>10 – 30</td>
+                    <td>10.1.10.11</td>
+                    <td>4888</td>
+                    <td>-</td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a type="button" class="btn btn-primary">Edit</a>
+                            <a type="button" class="btn btn-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>CO2</td>
+                    <td>400 – 800</td>
+                    <td>10.1.10.12</td>
+                    <td>4888</td>
+                    <td>-</td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a type="button" class="btn btn-primary">Edit</a>
+                            <a type="button" class="btn btn-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
 </div>
 
