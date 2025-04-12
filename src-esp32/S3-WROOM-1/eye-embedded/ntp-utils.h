@@ -2,7 +2,7 @@
 #define NTP_UTILS_H
 #endif
 
-void ntp_init();
-void ntp_update();
-unsigned long ntp_epoch_ms();
-void cleanupNTP();
+// void ntp_init();
+// void ntp_update();
+// unsigned long ntp_epoch_ms();
+// void cleanupNTP();

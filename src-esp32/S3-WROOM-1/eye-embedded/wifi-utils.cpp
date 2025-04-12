@@ -1,8 +1,47 @@
 #include "wifi-utils.h"
 #include "datatypes.h"
 
+uint8_t mac[6];
+
+void send_json_post_request(String URL, String Body) {
+  // ping, validate ip and port
+  HTTPClient http;
+  String server_url = "http://" + EYE_SERVER_IP + ":" + String(EYE_SERVER_PORT)+"/"+ URL;
+  http.begin(server_url);
+  http.addHeader("Content-Type", "application/json");
+
+  int responseCode = http.POST(Body);
+
+  if (responseCode > 0) {
+    String response = http.getString();
+    Serial.print("< HTTP OK: ");
+    Serial.print(response);
+    Serial.println(" >");
+  } else {
+    Serial.print("HTTP ERROR: ");
+    Serial.print(responseCode);
+    Serial.println(" >");
+  }
+
+  http.end();
+}
+
+void wifi_init() { 
+  WiFi.macAddress(mac);
+
+  for (int i = 0; i < 6; i++) {
+    if (mac[i] < 16) {
+      MAC_ADDRESS += "0"; 
+    }
+    MAC_ADDRESS += String(mac[i], HEX);  
+    if (i < 5) {
+      MAC_ADDRESS += "-";  
+    }
+  }
+}
+
 void connect_to_wifi() {
-  WiFi.disconnect();
+  disconnect_wifi();
   WiFi.begin(SSID.c_str(), WIFI_PASSWORD.c_str());
   int attempt = 0;
   Serial.println("( CONNECTING )");
@@ -30,7 +69,7 @@ void check_wifi_connection_status() {
 }
 
 void reconnect_to_wifi() {
-  WiFi.disconnect();
+  disconnect_wifi();
   WiFi.begin(SSID.c_str(), WIFI_PASSWORD.c_str());
   int attempt = 0;
   while(WiFi.status() != WL_CONNECTED && attempt < 2) {

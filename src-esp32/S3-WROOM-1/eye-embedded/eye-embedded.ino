@@ -5,6 +5,7 @@
 #include "wifi-utils.h"
 #include "serial-utils.h"
 #include "ntp-utils.h"
+#include "data-utils.h"
 
 String SSID = "";
 String WIFI_PASSWORD = "";
@@ -14,7 +15,7 @@ String NTP_SERVER_IP = "";
 int NTP_SERVER_PORT = 0;
 String UUID = "";
 String ENCRYPT_KEY = "";
-String API_URL = "/api/embedded";
+String API_URL = "api/post";
 int WIFI_CONNECT_ATTEMPTS = 5;
 String myIP = "";
 E_WIFI_STATUS WIFI_STATUS = WIFI_DISCONNECTED;
@@ -27,14 +28,18 @@ int SERIAL_BUFF_IDX = 0;
 bool LED_STATE = false;
 const int ENCRYPT_KEY_LEN = 32;
 const int UUID_LEN = 32;
-
+String MAC_ADDRESS = "";
 
 const char* WIFI_STATUS_NAMES[3] = { "DISCONNECTED", "CONNECTING", "CONNECTED" };
 const char* APP_STATUS_NAMES[2] = { "DISCONNECTED", "CONNECTED" };
 const char* NTP_STATUS_NAMES[2] = { "DISCONNECTED", "CONNECTED" };
+const char* DEVICE_NAMES[4] = { "mlx90614", "dht11", "ens160", "sen22396"};
 
 void setup() {
   Serial.begin(BAUDRATE);
+  pinMode(D10, OUTPUT);
+  pinMode(D11, OUTPUT);
+  pinMode(D12, OUTPUT);
   pinMode(LED, OUTPUT);
   delay(1000);
 
@@ -43,14 +48,14 @@ void setup() {
   FLASH.begin("flash_memory", false);  // false = rw, true = r
   Serial.println("( LOAD FLASH )");
   load_flash();
-  
+  wifi_init();
   if (SSID != "") {
     Serial.println("( CONNECT TO WIFI )");
     connect_to_wifi();
   } else {
     Serial.println("( SSID IS EMPTY )");
   }
-  if (WIFI_STATUS == WIFI_CONNECTED) ntp_init();
+  // if (WIFI_STATUS == WIFI_CONNECTED) ntp_init();
   delay(1000);
   Serial.println("( EYE_OS STARTED )");
   print_wifi_status();
@@ -60,19 +65,34 @@ void setup() {
 
   // t0.detach();
   // t1.detach();
+  init_sensors();
+  update_sensors();
+  xTaskCreatePinnedToCore(loop_core0, "Core0", 1000, NULL, 1, NULL, 0);
+  xTaskCreatePinnedToCore(loop_core1, "Core1", 1000, NULL, 1, NULL, 1);
+
 }
 
-void thread_0() {
-  /*
-  1) Port seryjny
-  2) WiFi
-  3) Odczyt Czujników
-  */
+void loop_core0(void *pvParameters) {
   int CNT = 0;
   while (true) {
-    serial_read();
-    if (CNT % 65536 && NTP_STATUS == NTP_DISCONNECTED && WIFI_STATUS == WIFI_CONNECTED) ntp_init();
+    digitalWrite(D10, HIGH);
 
+    serial_read();
+    // if (CNT % 4096) update_sensors();
+
+    // if (CNT % 65536 && NTP_STATUS == NTP_DISCONNECTED && WIFI_STATUS == WIFI_CONNECTED) ntp_init();
+    // if (NTP_STATUS == NTP_CONNECTED && CNT % 65537 == 0) {
+    //   ntp_update();
+    // }
+    digitalWrite(D10, LOW);
+    CNT++;
+  }
+}
+
+void loop_core1(void *pvParameters) {
+  int CNT = 0;
+  while (true) {
+    digitalWrite(D11, HIGH);
     if (CNT % 128 == 0) check_wifi_connection_status();
     if (CNT % 256 == 0 && WIFI_STATUS == WIFI_DISCONNECTED) { reconnect_to_wifi(); }
     if (CNT % 512 == 0) {
@@ -83,28 +103,15 @@ void thread_0() {
         digitalWrite(LED, HIGH);
       }
     }
-    if (NTP_STATUS == NTP_CONNECTED && CNT % 65537 == 0) {
-      ntp_update();
+    if (CNT % 8192 == 0) {
+      if (WIFI_STATUS == WIFI_CONNECTED) {
+        send_json_post_request(API_URL, read_sensors_as_json());
+      }
     }
+    digitalWrite(D11, LOW);
     CNT++;
-    
-  }
-}
-void thread_1() {
-  /*
-  1) HTTP Ping
-  2) HTTP Requests
-  3) Stan
-  */
-  while (true) {
-    delay(500);
-    
   }
 }
 
 void loop() {
-  thread_0();
-}
-void loop1() {
-  thread_1();
 }

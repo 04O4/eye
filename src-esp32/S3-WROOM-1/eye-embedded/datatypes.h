@@ -3,6 +3,9 @@
 #include <NTPClient.h>
 #include <WiFiUdp.h>
 
+#ifndef DATATYPES_H
+#define DATATYPES_H
+
 #define LED LED_BUILTIN
 #define BAUDRATE 9600
 
@@ -24,6 +27,7 @@ extern String API_URL;
 extern int WIFI_CONNECT_ATTEMPTS;
 
 extern String myIP;
+extern String MAC_ADDRESS;
 extern int NTP_TIME;
 
 extern char SERIAL_BUFF[128];
@@ -68,9 +72,10 @@ extern E_APP_STATUS APP_STATUS;
 extern const char* WIFI_STATUS_NAMES[3];
 extern const char* APP_STATUS_NAMES[2];
 extern const char* NTP_STATUS_NAMES[2];
+extern const char* DEVICE_NAMES[4];
 
 extern const int ENCRYPT_KEY_LEN;
 extern const int UUID_LEN;
-
+#endif
 
 

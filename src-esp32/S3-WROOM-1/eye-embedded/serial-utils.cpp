@@ -138,6 +138,7 @@ void print_wifi_status() {
     "WIFI_STATUS   -> " + String(WIFI_STATUS_NAMES[WIFI_STATUS]) + "\n" +
     "WIFI_SSID     -> " + SSID + "\n" +
     "WIFI_PASSWORD -> " + WIFI_PASSWORD + "\n" +
+    "MAC_ADDRESS   -> " + MAC_ADDRESS + "\n" +
     "IP_ADDRESS    -> " + myIP + "\n" +
     BOT_LINE
   );

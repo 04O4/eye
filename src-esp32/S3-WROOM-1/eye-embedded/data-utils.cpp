@@ -1,32 +1,166 @@
 #include "data-utils.h"
+#include "datatypes.h"
+#include "Wire.h"
 #include <map>
 
-void scan_for_devices() {
+TwoWire myWire = TwoWire(0);
 
+ENSSensor ens_sensor(Wire);
+SCD4xSensor spk_sensor(Wire);
+MLX90614Sensor mlx_sensor(Wire);
+
+void init_sensors() {
+  Wire.begin();
+  ens_sensor.init();
+  spk_sensor.init();
+  mlx_sensor.init();
 }
 
-String get_mlx90614() {
+void update_sensors() {
+  if (ens_sensor.available()) ens_sensor.update();
+  if (spk_sensor.available()) spk_sensor.update();
+  if (mlx_sensor.available()) mlx_sensor.update();
+}
+
+String read_sensors_as_json() {
   return String(
-    "         {"
-    "             \"name\": \"MLX90614\", \"id\": 0,"
-    "             \"readings\": {\"tempK\": 230}"
-    "         },"
-  );
-}
-
-String make_json() {
-    return String(
         "{"
-        " \"dev_uuid\": \"000000000\"," 
-        " \"dev_addr\": \"000000000\"," 
-        " \"dev_mac\": \"00000000\"," 
-        " \"time_epoch\": " + get_ntp_time() + "," 
+        " \"dev_uuid\":\"" + UUID + "\"," 
+        " \"dev_addr\":\"" + myIP + "\"," 
+        " \"dev_mac\":\"" + MAC_ADDRESS + "\"," 
+        " \"time_epoch\":0," 
         " \"command\": \"post\"," 
         " \"data\": {"
         "     \"sensors\": [" +
-              get_mlx90614() +
+              ens_sensor.read() + "," +
+              spk_sensor.read() + "," +
+              mlx_sensor.read() + "," +
         "     ]"
         " }"
         "}" 
     );
 }
+
+/*   SENSORS    */
+
+void Sensor::init() {}
+void Sensor::update() {}
+String Sensor::read() {return "";}
+bool Sensor::available() {return false;}
+
+/* - - - */
+
+ENSSensor::ENSSensor(TwoWire& wireRef) : wire(wireRef) {
+  this->COM_INTERFACE = COMM_I2C;
+  this->DEVICE_TYPE = DEV_ENS160;
+}
+
+void ENSSensor::init() {
+  if (ens160.begin(false)) {
+    ens160.setMode(ENS160_OPMODE_STD);
+    FOUND = true;
+  } else {
+    FOUND = false;
+  }
+}
+
+void ENSSensor::update() {
+  if (!FOUND) return;
+
+  ens160.measure();
+
+  currentState[0] = ens160.getAQI();
+  currentState[1] = ens160.getTVOC();
+  currentState[2] = ens160.geteCO2();
+}
+
+String ENSSensor::read() {
+  if (!FOUND) return "{}";
+
+  return String("{\"name\":\"" + String(DEVICE_NAMES[this->DEVICE_TYPE]) + "\"," +
+         "\"readings\":{" +
+         "\"aqi\":"+ String(currentState[0]) +
+         ",\"tvoc\":" + String(currentState[1]) +
+         ",\"eco2\":" + String(currentState[2]) + "}}");
+}
+
+bool ENSSensor::available() {
+  return FOUND;
+}
+
+/* - - - */
+
+SCD4xSensor::SCD4xSensor(TwoWire& wireRef) : wire(wireRef) {
+  this->COM_INTERFACE = COMM_I2C;
+  this->DEVICE_TYPE = DEV_SEN22396;
+}
+
+void SCD4xSensor::init() {
+  if (scd4x.begin(wire) != true) {
+    FOUND = false;
+  } else {
+    scd4x.setAutomaticSelfCalibrationEnabled(true);
+    // scd4x.startContinuousMeasurement();
+    FOUND = true;
+  }
+}
+
+void SCD4xSensor::update() {
+  if (!FOUND) return;
+
+
+    if (scd4x.readMeasurement());
+    currentState[0] = scd4x.getCO2();
+    currentState[1] = scd4x.getTemperature();
+    currentState[2] = scd4x.getHumidity();
+  
+}
+
+String SCD4xSensor::read() {
+  if (!FOUND) return "{}";
+
+  return String("{\"name\":\"" + String(DEVICE_NAMES[this->DEVICE_TYPE]) + "\"," +
+         "\"readings\":{" +
+         "\"co2\":"+ String(currentState[0]) +
+         ",\"temperature\":" + String(currentState[1]) +
+         ",\"humidity\":" + String(currentState[2]) + "}}");
+}
+
+bool SCD4xSensor::available() {
+  return FOUND;
+}
+
+/* - - - */
+
+MLX90614Sensor::MLX90614Sensor(TwoWire& wireRef) : wire(wireRef) {
+  this->COM_INTERFACE = COMM_I2C;
+  this->DEVICE_TYPE = DEV_MLX90614;
+}
+
+void MLX90614Sensor::init() {
+  if (!mlx90614.begin(MLX90614_I2CADDR, &wire)) {
+    FOUND = false;
+  } else {
+    FOUND = true;
+  }
+}
+
+void MLX90614Sensor::update() {
+  if (!FOUND) return;
+
+  currentState[0] = mlx90614.readObjectTempC();
+  currentState[1] = mlx90614.readAmbientTempC();
+}
+
+String MLX90614Sensor::read() {
+  if (!FOUND) return "{}";
+  return String("{\"name\":\"" + String(DEVICE_NAMES[this->DEVICE_TYPE]) + "\"," +
+         "\"readings\":{" +
+         "\"object_temperature\":"+ String(currentState[0]) +
+         ",\"ambient_temperature\":" + String(currentState[1]) + "}}");
+}
+
+bool MLX90614Sensor::available() {
+  return FOUND;
+}
+
