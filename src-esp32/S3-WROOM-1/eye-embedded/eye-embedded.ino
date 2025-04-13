@@ -109,6 +109,8 @@ void setup() {
 
 }
 
+/* - WATCHDOG & HARDWARE */
+
 void loop_core0(void *pvParameters) {
   int CNT = 0;
   while (true) {
@@ -121,6 +123,21 @@ void loop_core0(void *pvParameters) {
 
     if (CNT % 4 == 0) digitalWrite(D10, HIGH);
     if (CNT % 5 == 0) digitalWrite(D10, LOW);
+    
+    if (CNT % 64 == 0) {
+      if (WIFI_STATUS == WIFI_DISCONNECTED || WIFI_STATUS == WIFI_CONNECTING) {
+      LED_STATE = !LED_STATE;
+      digitalWrite(LED, LED_STATE);
+      } else if (WIFI_STATUS == WIFI_CONNECTED) {
+        digitalWrite(LED, HIGH);
+      }
+    }
+
+    if (CNT % 32 == 0) {
+    if (APP_STATUS == APP_DISCONNECTED) digitalWrite(D12, !digitalRead(D12));
+      else if (APP_STATUS == APP_CONNECTED)  digitalWrite(D12, LOW);
+      else  digitalWrite(D12, !digitalRead(D12));
+    }
 
     /* - TIME - */
 
@@ -132,7 +149,17 @@ void loop_core0(void *pvParameters) {
 
     /* - SENSORS - */
 
-    if (CNT % 4096) update_sensors();
+    if (CNT % 128) update_sensors();
+
+    /* - WIFI - */
+
+    if (CNT % 16 == 0) check_wifi_connection_status();
+
+    if (CNT % 32 == 0 && (myIP == "" || myIP == "0.0.0.0")) {
+      read_ip();
+    }
+    if (CNT % 32 == 0 && WIFI_STATUS == WIFI_DISCONNECTED) { reconnect_to_wifi(); CNT = 0;}
+
 
     /* - - - */
     
@@ -140,6 +167,8 @@ void loop_core0(void *pvParameters) {
     CNT++;
   }
 }
+
+/* - NETWORK COMMUNICATION - */
 
 void loop_core1(void *pvParameters) {
   int CNT = 0;
@@ -164,30 +193,6 @@ void loop_core1(void *pvParameters) {
 
     if (CNT % 4 == 0) digitalWrite(D11, HIGH);
     if (CNT % 5 == 0) digitalWrite(D11, LOW);
-
-    if (CNT % 32 == 0) {
-    if (APP_STATUS == APP_DISCONNECTED) digitalWrite(D12, !digitalRead(D12));
-      else if (APP_STATUS == APP_CONNECTED)  digitalWrite(D12, LOW);
-      else  digitalWrite(D12, !digitalRead(D12));
-    }
-
-    if (CNT == 64) {
-      if (WIFI_STATUS == WIFI_DISCONNECTED || WIFI_STATUS == WIFI_CONNECTING) {
-      LED_STATE = !LED_STATE;
-      digitalWrite(LED, LED_STATE);
-      } else if (WIFI_STATUS == WIFI_CONNECTED) {
-        digitalWrite(LED, HIGH);
-      }
-    }
-
-    /* - WIFI - */
-    
-    if (CNT == 16) check_wifi_connection_status();
-
-    if (CNT % 32 == 0 && (myIP == "" || myIP == "0.0.0.0")) {
-      read_ip();
-    }
-    if (CNT == 32 && WIFI_STATUS == WIFI_DISCONNECTED) { reconnect_to_wifi(); CNT = 0;}
 
     /* - SENSORS - */
 

@@ -137,7 +137,7 @@ void print_time_status() {
   print_ln(
     TOP_LINE +
     "TIME_STATUS    -> " + String(TIME_STATUS_NAMES[TIME_STATUS]) + "\n" +
-    "TIME_EPOCHMS  -> " + String(TIME_EPOCHMS) + "\n" +
+    "TIME_EPOCH_MS  -> " + String(TIME_EPOCHMS) + "\n" +
     BOT_LINE
   );
 }
