@@ -7,50 +7,80 @@
 #include "time-utils.h"
 #include "sensor-utils.h"
 
+/* - VARIABLES - */
+
+Preferences FLASH;
+
+/* - - - */
+
 String SSID = "";
 String WIFI_PASSWORD = "";
 String EYE_SERVER_IP = "";
-int EYE_SERVER_PORT = 0;
-// String NTP_SERVER_IP = "";
-// int NTP_SERVER_PORT = 0;
 String UUID = "";
 String ENCRYPT_KEY = "";
+int EYE_SERVER_PORT = 0;
+
+/* - - - */
+
 String API_URL = "api/post";
 String API_PING_URL = "api/ping";
 String API_TIME_URL = "api/time";
 
-int WIFI_CONNECT_ATTEMPTS = 5;
+/* - - - */
+
 String myIP = "";
+String MAC_ADDRESS = "";
+uint64_t  TIME_EPOCHMS = -1;
+int WIFI_CONNECT_ATTEMPTS = 5;
+
+/* - - - */
+
 E_WIFI_STATUS WIFI_STATUS = WIFI_DISCONNECTED;
 E_APP_STATUS APP_STATUS = APP_DISCONNECTED;
 E_TIME_STATUS TIME_STATUS = TIME_NOT_SYNC;
-Preferences FLASH;
-uint64_t  TIME_EPOCHMS = -1;
+
+/* - - - */
+
+const int ENCRYPT_KEY_LEN = 32;
+const int UUID_LEN = 32;
 char SERIAL_BUFF[128];
 int SERIAL_BUFF_IDX = 0;
 bool LED_STATE = false;
-const int ENCRYPT_KEY_LEN = 32;
-const int UUID_LEN = 32;
-String MAC_ADDRESS = "";
+
+/* - - - */
 
 const char* WIFI_STATUS_NAMES[3] = { "DISCONNECTED", "CONNECTING", "CONNECTED" };
 const char* APP_STATUS_NAMES[4] = { "DISCONNECTED", "CONNECTED", "NOT_AVAILABLE", "UNABLE_TO_SEND_PACKET" };
 const char* TIME_STATUS_NAMES[3] = { "NOT_SYNC", "SYNC", "UNABLE_TO_SYNC" };
 const char* DEVICE_NAMES[4] = { "mlx90614", "dht11", "ens160", "sen22396"};
 
+/* - - - */
+
 void setup() {
+  
+  /* - SERIAL - */
+
   Serial.begin(BAUDRATE);
+
+  /* - GPIO - */
+
   pinMode(D10, OUTPUT);
   pinMode(D11, OUTPUT);
   pinMode(D12, OUTPUT);
   pinMode(LED, OUTPUT);
   delay(500);
 
+  /* - FLASH - */
+
   Serial.println("( WELCOME TO THE EYE_OS )");
   Serial.println("( BEGIN FLASH )");
+
   FLASH.begin("flash_memory", false);  // false = rw, true = r
   Serial.println("( LOAD FLASH )");
   load_flash();
+
+  /* - WIFI - */
+
   read_mac();
   if (SSID != "") {
     Serial.println("( CONNECT TO WIFI )");
@@ -58,7 +88,8 @@ void setup() {
   } else {
     Serial.println("( SSID IS EMPTY )");
   }
-  // if (WIFI_STATUS == WIFI_CONNECTED) ntp_init();
+
+  /* - GPIO - */
   
   delay(2000);
   Serial.println("( EYE_OS STARTED )");
@@ -66,32 +97,45 @@ void setup() {
   check_wifi_connection_status();
   print_wifi_status();
   Serial.println("( Type ? and press Enter for help )");
-  // std::thread t0(thread_0);
-  // std::thread t1(thread_1);
 
-  // t0.detach();
-  // t1.detach();
+  /* - SENSORS - */
+
   init_sensors();
   update_sensors();
   xTaskCreatePinnedToCore(loop_core0, "Core0", 2048, NULL, 1, NULL, 0);
   xTaskCreatePinnedToCore(loop_core1, "Core1", 8192, NULL, 1, NULL, 1);
+
+  /* - - - */
 
 }
 
 void loop_core0(void *pvParameters) {
   int CNT = 0;
   while (true) {
+
+    /* - SERIAL - */
+    
+    serial_read();
+
+    /* - LED - */
+
     if (CNT % 4 == 0) digitalWrite(D10, HIGH);
     if (CNT % 5 == 0) digitalWrite(D10, LOW);
 
-    serial_read();
+    /* - TIME - */
+
+    if (TIME_STATUS == TIME_SYNC) {
+      struct timeval tv;
+      gettimeofday(&tv, NULL);
+      TIME_EPOCHMS = (tv.tv_sec * 1000L) + (tv.tv_usec / 1000);
+    }
+
+    /* - SENSORS - */
+
     if (CNT % 4096) update_sensors();
 
-    // if (CNT % 65536 && NTP_STATUS == NTP_DISCONNECTED && WIFI_STATUS == WIFI_CONNECTED) ntp_init();
-    // if (NTP_STATUS == NTP_CONNECTED && CNT % 65537 == 0) {
-    //   ntp_update();
-    // }
-
+    /* - - - */
+    
     vTaskDelay(pdMS_TO_TICKS(100));
     CNT++;
   }
@@ -100,19 +144,8 @@ void loop_core0(void *pvParameters) {
 void loop_core1(void *pvParameters) {
   int CNT = 0;
   while (true) {
-    /* - - - */
-    if (TIME_STATUS == TIME_SYNC) {
-      struct timeval tv;
-      gettimeofday(&tv, NULL);
-      TIME_EPOCHMS = (tv.tv_sec * 1000L) + (tv.tv_usec / 1000);
-    }
 
-    /* - - - */
-    if (CNT % 32 == 0 && (myIP == "" || myIP == "0.0.0.0")) {
-      read_ip();
-    }
-    if (CNT % 4 == 0) digitalWrite(D11, HIGH);
-    if (CNT % 5 == 0) digitalWrite(D11, LOW);
+    /* - TIME - */
     if (CNT % 32 == 0) {
       if (TIME_STATUS != TIME_SYNC && WIFI_STATUS == WIFI_CONNECTED) {
         uint64_t epoch_ms = get_server_time();
@@ -126,13 +159,18 @@ void loop_core1(void *pvParameters) {
         }
       }
     }
+
+    /* - LED - */
+
+    if (CNT % 4 == 0) digitalWrite(D11, HIGH);
+    if (CNT % 5 == 0) digitalWrite(D11, LOW);
+
     if (CNT % 32 == 0) {
     if (APP_STATUS == APP_DISCONNECTED) digitalWrite(D12, !digitalRead(D12));
       else if (APP_STATUS == APP_CONNECTED)  digitalWrite(D12, LOW);
       else  digitalWrite(D12, !digitalRead(D12));
     }
-    if (CNT == 16) check_wifi_connection_status();
-    if (CNT == 32 && WIFI_STATUS == WIFI_DISCONNECTED) { reconnect_to_wifi(); CNT = 0;}
+
     if (CNT == 64) {
       if (WIFI_STATUS == WIFI_DISCONNECTED || WIFI_STATUS == WIFI_CONNECTING) {
       LED_STATE = !LED_STATE;
@@ -141,6 +179,18 @@ void loop_core1(void *pvParameters) {
         digitalWrite(LED, HIGH);
       }
     }
+
+    /* - WIFI - */
+    
+    if (CNT == 16) check_wifi_connection_status();
+
+    if (CNT % 32 == 0 && (myIP == "" || myIP == "0.0.0.0")) {
+      read_ip();
+    }
+    if (CNT == 32 && WIFI_STATUS == WIFI_DISCONNECTED) { reconnect_to_wifi(); CNT = 0;}
+
+    /* - SENSORS - */
+
     if (CNT == 128) {
       check_wifi_connection_status();
       if (WIFI_STATUS == WIFI_CONNECTED) {
@@ -148,6 +198,8 @@ void loop_core1(void *pvParameters) {
       }
     }
     
+    /* - - - */
+
     vTaskDelay(pdMS_TO_TICKS(100));
     CNT++;
     if (CNT > 130) CNT = 0;
