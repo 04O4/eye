@@ -12,9 +12,6 @@ void load_flash() {
   EYE_SERVER_IP = does_preference_exists("EYE_SERVER_IP") ? FLASH.getString("EYE_SERVER_IP") : "";
   EYE_SERVER_PORT = does_preference_exists("EYE_SERVER_PORT") ? FLASH.getInt("EYE_SERVER_PORT") : 0;
 
-  NTP_SERVER_IP = does_preference_exists("NTP_SERVER_IP") ? FLASH.getString("NTP_SERVER_IP") : "";
-  NTP_SERVER_PORT = does_preference_exists("NTP_SERVER_PORT") ? FLASH.getInt("NTP_SERVER_PORT") : 0;
-
   UUID = does_preference_exists("UUID") ? FLASH.getString("UUID") : "";
   ENCRYPT_KEY = does_preference_exists("ENCRYPT_KEY") ? FLASH.getString("ENCRYPT_KEY") : "";
 }

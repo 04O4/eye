@@ -100,22 +100,13 @@ void write_app_port(int port) {
   EYE_SERVER_PORT = port;
   save_int_flash("EYE_SERVER_PORT", port);
 }
-void write_ntp_ip(String ip) {
-  if (!validate_ip_address(ip)) return;
-  NTP_SERVER_IP = ip;
-  save_string_flash("NTP_SERVER_IP", ip);
-}
-void write_ntp_port(int port) {
-  NTP_SERVER_PORT = port;
-  save_int_flash("NTP_SERVER_PORT", port);
-}
 
 void print_help() {
   print_ln(
     TOP_LINE + "\n" +
     "? -> Get Some Help (This window)\n"
     "![0]{}# -> Print WiFi status\n"
-    "![1]{}# -> Print NTP Server status\n"
+    "![1]{}# -> Print Time Client status\n"
     "![2]{}# -> Print EYE APP status\n"
     "![3]{}# -> Print Device status\n"
     "![4]{}# -> Print Sensor status\n"
@@ -123,9 +114,7 @@ void print_help() {
     "![a]{SSID}#     -> Write WiFi SSID\n"
     "![b]{PASSWORD}# -> Write WiFi PASSWORD\n"
     "![c]{10.0.0.2}# -> Write EYE_APP IP\n"
-    "![d]{8080}#     -> Write EYE_APP PORT\n"
-    "![e]{8.8.4.4}#  -> Write NTP_SRV IP\n"
-    "![f]{123}#      -> Write NTP_SRV PORT\n" 
+    "![d]{8080}#     -> Write EYE_APP PORT\n" 
     "![$$]{UUID}#    -> Write UUID to DEV\n" 
     "![$$$]{KEY}#    -> Write KEY to DEV\n" 
     "![r]{}#         -> Reboot system\n" +
@@ -144,13 +133,11 @@ void print_wifi_status() {
     BOT_LINE
   );
 }
-void print_ntp_status() {
+void print_time_status() {
   print_ln(
     TOP_LINE +
-    "NTP_STATUS    -> " + String(NTP_STATUS_NAMES[NTP_STATUS]) + "\n" +
-    "NTP_IP        -> " + NTP_SERVER_IP + "\n" +
-    "NTP_PORT      -> " + String(NTP_SERVER_PORT) + "\n" +
-    "NTP_TIME      -> " + String(NTP_TIME) + "\n" +
+    "TIME_STATUS    -> " + String(TIME_STATUS_NAMES[TIME_STATUS]) + "\n" +
+    "TIME_EPOCHMS  -> " + String(TIME_EPOCHMS) + "\n" +
     BOT_LINE
   );
 }
@@ -267,7 +254,7 @@ void parse_command() {
   if (COMMAND == "0") {
     print_wifi_status();
   } else if (COMMAND == "1") {
-    print_ntp_status();
+    print_time_status();
   } else if (COMMAND == "2") {
     print_app_status();
   } else if (COMMAND == "3") {
@@ -284,12 +271,6 @@ void parse_command() {
     int num = ARGUMENT.toInt();
     if (num == 0) print_ln("( Provided Port is Wrong )");
     write_app_port(num); 
-  } else if (COMMAND == "e") {
-     write_ntp_ip(ARGUMENT); 
-  } else if (COMMAND == "f") {
-    int num = ARGUMENT.toInt();
-    if (num == 0) print_ln("( Provided Port is Wrong )");
-    write_ntp_port(num); 
   } else if (COMMAND == "$$") {
     write_uuid(ARGUMENT);
   } else if (COMMAND == "$$$") {

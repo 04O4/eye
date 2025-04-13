@@ -1,5 +1,5 @@
-#ifndef NTP_UTILS_H
-#define NTP_UTILS_H
+#ifndef TIME_UTILS_H
+#define TIME_UTILS_H
 #endif
 
 // void ntp_init();
