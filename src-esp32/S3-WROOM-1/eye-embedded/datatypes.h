@@ -23,6 +23,7 @@ extern String UUID;
 extern String ENCRYPT_KEY;
 
 extern String API_URL;
+extern String API_ENCRYPTED_URL;
 extern String API_PING_URL;
 extern String API_TIME_URL;
 
@@ -34,6 +35,8 @@ extern uint64_t  TIME_EPOCHMS;
 
 extern char SERIAL_BUFF[128];
 extern int SERIAL_BUFF_IDX;
+
+extern bool USE_ENCRYPTION;
 
 enum E_WIFI_STATUS { 
   WIFI_DISCONNECTED = 0,
