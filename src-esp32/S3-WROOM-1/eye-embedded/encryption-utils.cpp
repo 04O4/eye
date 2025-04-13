@@ -4,7 +4,7 @@ bool KEY_IS_VALID = false;
 bool KEY_VALIDATION_CHECKED = false;
 
 void reset_key_validation() {
-  // gdy zmieni się klucz poprzez serial
+  // gdy zmieni się klucz poprzez serial i w init
   KEY_VALIDATION_CHECKED = false;
   KEY_IS_VALID = false;
   validate_key();
