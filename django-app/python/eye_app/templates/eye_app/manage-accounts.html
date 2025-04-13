@@ -1,0 +1,129 @@
+{% extends 'eye_app/base.html' %}
+
+{% block main %}
+
+<div class="container rounded bg-body-secondary pb-4 pt-4 w-75">
+
+    <h1>Zarządzanie Kontami</h1>
+    <hr>
+
+    <a type="button" class="btn btn-outline-light text-start mb-1" href="{% url 'main' %}"><span class="bi bi-arrow-left"></span> Wróć Do Głównej</a><br>
+
+    <!--przycisk dodania pokoju, todo: dodać modal/funkcję dodawania pokoju-->
+    <button type="button" class="btn btn-light my-2" data-bs-toggle="modal" data-bs-target="#addAccount"><span
+            class="bi bi-person-plus"></span> Dodaj Nowe Konto</button>
+
+    <!-- modal -->
+    <div class="modal fade" id="addAccount">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h4 class="modal-title">Dodanie Nowego Konta</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    WIP
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span
+                            class="bi bi-plus-square"></span> Dodaj</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span
+                            class="bi bi-x-square"></span> Anuluj</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!--cały ten div to tabela z wszystkimi użytkownikami-->
+    <div class="rounded-table-container bg-body-tertiary border p-2 pb-0 rounded mt-2 w-100">
+        <table class="table w-100 mb-0">
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Adres Email</th>
+                    <th>Imię</th>
+                    <th>Nazwisko</th>
+                    <th>Staff Status</th>
+                    <th>Akcje</th>
+                </tr>
+
+            </thead>
+            <tbody class="table-group-divider">
+
+                <tr>
+                    <td>0</td>
+                    <td>grzesiekk013</td>
+                    <td>grzesiekk013@gmail.com</td>
+                    <td>Grzegorz</td>
+                    <td></td>
+                    <td>True</td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a type="button" class="btn btn-primary">Edit</a>
+                            <a type="button" class="btn btn-danger">Delete</a>
+                            <a type="button" class="btn btn-warning">Reset Password</a>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>1</td>
+                    <td>ktostam0</td>
+                    <td></td>
+                    <td>Ktostam</td>
+                    <td>0</td>
+                    <td>False</td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a type="button" class="btn btn-primary">Edit</a>
+                            <a type="button" class="btn btn-danger">Delete</a>
+                            <a type="button" class="btn btn-warning">Reset Password</a>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>2</td>
+                    <td>kubalid</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td>True</td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a type="button" class="btn btn-primary">Edit</a>
+                            <a type="button" class="btn btn-danger">Delete</a>
+                            <a type="button" class="btn btn-warning">Reset Password</a>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>3</td>
+                    <td>ksiegowy_0</td>
+                    <td>milewski@ksiegowy.pl</td>
+                    <td>Księgowy</td>
+                    <td>Milewski</td>
+                    <td>False</td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a type="button" class="btn btn-primary">Edit</a>
+                            <a type="button" class="btn btn-danger">Delete</a>
+                            <a type="button" class="btn btn-warning">Reset Password</a>
+                        </div>
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}
