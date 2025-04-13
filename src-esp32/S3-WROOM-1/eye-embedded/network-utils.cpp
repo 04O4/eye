@@ -1,11 +1,24 @@
-#include "wifi-utils.h"
+#include "network-utils.h"
 #include "datatypes.h"
 
-uint8_t mac[6];
+
+bool ping_server() {
+  IPAddress server;
+  if (!server.fromString(EYE_SERVER_IP)) {
+    APP_STATUS = APP_UNABLE_TO_CONNECT;
+    return false;
+  }
+  if (Ping.ping(server)) {
+    APP_STATUS = APP_CONNECTED;
+    return true;
+  } else {
+    APP_STATUS = APP_DISCONNECTED;
+  }
+}
 
 void send_json_post_request(String URL, String Body) {
-  // ping, validate ip and port
   if (EYE_SERVER_IP == "" || EYE_SERVER_PORT < 1) return;
+  if (!ping_server()) return;
   HTTPClient http;
   http.setTimeout(2000);
   String server_url = "http://" + EYE_SERVER_IP + ":" + String(EYE_SERVER_PORT)+"/"+ URL;
@@ -16,19 +29,20 @@ void send_json_post_request(String URL, String Body) {
 
   if (responseCode > 0) {
     String response = http.getString();
-    Serial.print("< HTTP OK: ");
-    Serial.print(response);
-    Serial.println(" >");
+    Serial.println("( HTTP "+String(responseCode)+" )");
+    // Serial.print(response);
+    // Serial.println(" >");
   } else {
-    Serial.print("HTTP ERROR: ");
-    Serial.print(responseCode);
-    Serial.println(" >");
+    Serial.println("( HTTP "+String(responseCode)+" )");
+    // Serial.print(responseCode);
+    // Serial.println(" )");
   }
 
   http.end();
 }
 
 void wifi_init() { 
+  uint8_t mac[6];
   WiFi.macAddress(mac);
 
   for (int i = 0; i < 6; i++) {
@@ -57,6 +71,7 @@ void connect_to_wifi() {
   if (WiFi.status() == WL_CONNECTED) {
     myIP = String(WiFi.localIP().toString());
     WIFI_STATUS = WIFI_CONNECTED;
+    wifi_init();
   } else {
     WIFI_STATUS = WIFI_DISCONNECTED;
   }
@@ -82,6 +97,7 @@ void reconnect_to_wifi() {
   if (WiFi.status() == WL_CONNECTED) {
     myIP = String(WiFi.localIP().toString());
     WIFI_STATUS = WIFI_CONNECTED;
+    wifi_init();
   } else {
     WIFI_STATUS = WIFI_DISCONNECTED;
   }

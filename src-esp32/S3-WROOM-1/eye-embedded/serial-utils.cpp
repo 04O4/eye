@@ -1,11 +1,12 @@
 #include "datatypes.h"
 #include "serial-utils.h"
 #include "flash-utils.h"
-#include "wifi-utils.h"
+#include "network-utils.h"
+#include "sensor-utils.h"
 #define print_ln(x) Serial.println(x)
 
-String TOP_LINE = "__ EYE_OS _____________________________________________\n";
-String BOT_LINE = "_______________________________________________________\n";
+String TOP_LINE = "__ EYE_OS ___________________________________________________________________\n";
+String BOT_LINE = "_____________________________________________________________________________\n";
 
 void reboot_system() {
   print_ln("( SYSTEM IS REBOOTING )");
@@ -138,7 +139,7 @@ void print_wifi_status() {
     "WIFI_STATUS   -> " + String(WIFI_STATUS_NAMES[WIFI_STATUS]) + "\n" +
     "WIFI_SSID     -> " + SSID + "\n" +
     "WIFI_PASSWORD -> " + WIFI_PASSWORD + "\n" +
-    // "MAC_ADDRESS   -> " + MAC_ADDRESS + "\n" +
+    "MAC_ADDRESS   -> " + MAC_ADDRESS + "\n" +
     "IP_ADDRESS    -> " + myIP + "\n" +
     BOT_LINE
   );
@@ -176,7 +177,9 @@ void print_dev_status() {
 void print_sens_status() {
   print_ln(
     TOP_LINE + 
-    "SENS_GY_TEMP -> " + "0" + "\n" +
+    "GY906    -> " + get_mlx90614() + "\n" +
+    "ENS160   -> " + get_ens160() + "\n" +
+    "SEN22396 -> " + get_senscdx4x() + "\n" +
     BOT_LINE
   );
 }

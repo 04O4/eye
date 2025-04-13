@@ -2,12 +2,13 @@
 #include "esp_system.h"
 #include <NTPClient.h>
 #include <WiFiUdp.h>
+#include <ESPping.h>
 
 #ifndef DATATYPES_H
 #define DATATYPES_H
 
 #define LED LED_BUILTIN
-#define BAUDRATE 9600
+#define BAUDRATE 115200
 
 extern Preferences FLASH;
 extern String SSID;
@@ -29,6 +30,7 @@ extern int WIFI_CONNECT_ATTEMPTS;
 extern String myIP;
 extern String MAC_ADDRESS;
 extern int NTP_TIME;
+extern int TIME_EPOCHMS;
 
 extern char SERIAL_BUFF[128];
 extern int SERIAL_BUFF_IDX;
@@ -43,7 +45,8 @@ enum E_WIFI_STATUS {
 
 enum E_APP_STATUS {
   APP_DISCONNECTED = 0,
-  APP_CONNECTED = 1
+  APP_CONNECTED = 1,
+  APP_UNABLE_TO_CONNECT = 2,
 };
 
 enum E_NTP_STATUS {
@@ -70,7 +73,7 @@ extern E_WIFI_STATUS WIFI_STATUS;
 extern E_APP_STATUS APP_STATUS;
 
 extern const char* WIFI_STATUS_NAMES[3];
-extern const char* APP_STATUS_NAMES[2];
+extern const char* APP_STATUS_NAMES[3];
 extern const char* NTP_STATUS_NAMES[2];
 extern const char* DEVICE_NAMES[4];
 

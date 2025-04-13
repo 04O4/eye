@@ -1,10 +1,11 @@
 #include <WiFi.h>
 #include <HTTPClient.h>
 
-#ifndef WIFI_UTILS_H
-#define WIFI_UTILS_H
+#ifndef NETWORK_UTILS_H
+#define NETWORK_UTILS_H
 #endif
 
+bool ping_server();
 void send_json_post_request(String URL, String Body);
 void connect_to_wifi();
 void disconnect_wifi();

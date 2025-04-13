@@ -4,6 +4,7 @@ app = Flask(__name__)
 
 @app.route('/api/post', methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
 def handle_request():
+    print()
     print(f"Request: {request.method} {request.url}")
     print(f"Headers:\n{dict(request.headers)}")
 

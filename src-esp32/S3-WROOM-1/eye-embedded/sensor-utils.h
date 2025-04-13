@@ -4,13 +4,18 @@
 #include <DFRobot_ENS160.h>
 #include "datatypes.h"
 
-#ifndef DATA_UTILS_H
-#define DATA_UTILS_H
-#endif
+#ifndef SENSOR_UTILS_H
+#define SENSOR_UTILS_H
+
 
 void init_sensors();
 void update_sensors();
 String read_sensors_as_json();
+String make_json_to_send(String command, String data);
+
+String get_mlx90614();
+String get_ens160();
+String get_senscdx4x();
 
 class Sensor
 {
@@ -67,3 +72,5 @@ class MLX90614Sensor : public Sensor {
     Adafruit_MLX90614 mlx90614;
     TwoWire& wire;
 };
+
+#endif

@@ -1,4 +1,4 @@
-#include "data-utils.h"
+#include "sensor-utils.h"
 #include "datatypes.h"
 #include "Wire.h"
 #include <map>
@@ -22,22 +22,53 @@ void update_sensors() {
   if (mlx_sensor.available()) mlx_sensor.update();
 }
 
-String read_sensors_as_json() {
+String get_mlx90614() {
+  if (!mlx_sensor.available()) return String("X");
+  return "{"
+          "\"OBJ_TEMPERATURE\":" + String(mlx_sensor.currentState[0]) + ","
+          "\"AMB_TEMPERATURE\":" + String(mlx_sensor.currentState[1]) +
+          "}";
+}
+
+String get_ens160() {
+if (!ens_sensor.available()) return String("X");
+return "{"
+        "\"AQI\":" + String(ens_sensor.currentState[0]) + ","
+        "\"TVOC\":" + String(ens_sensor.currentState[1]) + ","
+        "\"ECO2\":" + String(ens_sensor.currentState[2]) +
+        "}";
+}
+
+String get_senscdx4x() {
+if (!spk_sensor.available()) return String("X");
+return "{"
+        "\"CO2\":" + String(spk_sensor.currentState[0]) + ","
+        "\"TEMPERATURE\":" + String(spk_sensor.currentState[1]) + ","
+        "\"HUMIDITY\":" + String(spk_sensor.currentState[2]) +
+        "}";
+}
+
+String make_json_to_send(String command, String data) {
   return String(
         "{"
         " \"dev_uuid\":\"" + UUID + "\"," 
         " \"dev_addr\":\"" + myIP + "\"," 
         " \"dev_mac\":\"" + MAC_ADDRESS + "\"," 
-        " \"time_epoch\":0," 
-        " \"command\": \"post\"," 
-        " \"data\": {"
-        "     \"sensors\": [" +
+        " \"time_epoch\":" + String(TIME_EPOCHMS) + "," 
+        " \"command\": \"" + command + "\"," 
+        " \"data\": {" + data +
+        "}"
+        "}" 
+    );
+}
+
+String read_sensors_as_json() {
+  return String(
+        "\"sensors\": [" +
               ens_sensor.read() + "," +
               spk_sensor.read() + "," +
-              mlx_sensor.read() + "," +
-        "     ]"
-        " }"
-        "}" 
+              mlx_sensor.read() + 
+        "]"
     );
 }
 

@@ -2,10 +2,11 @@
 #include <thread>
 #include "datatypes.h"
 #include "flash-utils.h"
-#include "wifi-utils.h"
+#include "network-utils.h"
 #include "serial-utils.h"
 #include "ntp-utils.h"
-#include "data-utils.h"
+#include "sensor-utils.h"
+#include <esp32-hal-ledc.h>
 
 String SSID = "";
 String WIFI_PASSWORD = "";
@@ -29,9 +30,10 @@ bool LED_STATE = false;
 const int ENCRYPT_KEY_LEN = 32;
 const int UUID_LEN = 32;
 String MAC_ADDRESS = "";
+int TIME_EPOCHMS = 0;
 
 const char* WIFI_STATUS_NAMES[3] = { "DISCONNECTED", "CONNECTING", "CONNECTED" };
-const char* APP_STATUS_NAMES[2] = { "DISCONNECTED", "CONNECTED" };
+const char* APP_STATUS_NAMES[3] = { "DISCONNECTED", "CONNECTED", "APP_UNABLE_TO_CONNECT" };
 const char* NTP_STATUS_NAMES[2] = { "DISCONNECTED", "CONNECTED" };
 const char* DEVICE_NAMES[4] = { "mlx90614", "dht11", "ens160", "sen22396"};
 
@@ -48,7 +50,7 @@ void setup() {
   FLASH.begin("flash_memory", false);  // false = rw, true = r
   Serial.println("( LOAD FLASH )");
   load_flash();
-  wifi_init();
+  
   if (SSID != "") {
     Serial.println("( CONNECT TO WIFI )");
     connect_to_wifi();
@@ -76,6 +78,7 @@ void loop_core0(void *pvParameters) {
   int CNT = 0;
   while (true) {
     if (CNT % 4 == 0) digitalWrite(D10, HIGH);
+    if (CNT % 5 == 0) digitalWrite(D10, LOW);
 
     serial_read();
     if (CNT % 4096) update_sensors();
@@ -84,7 +87,7 @@ void loop_core0(void *pvParameters) {
     // if (NTP_STATUS == NTP_CONNECTED && CNT % 65537 == 0) {
     //   ntp_update();
     // }
-    if (CNT % 5 == 0) digitalWrite(D10, LOW);
+
     vTaskDelay(pdMS_TO_TICKS(100));
     CNT++;
   }
@@ -93,9 +96,13 @@ void loop_core0(void *pvParameters) {
 void loop_core1(void *pvParameters) {
   int CNT = 0;
   while (true) {
-    if (CNT % 4 == 0) digitalWrite(D12, HIGH);
-    if (CNT % 5 == 0) digitalWrite(D12, LOW);
-
+    if (CNT % 4 == 0) digitalWrite(D11, HIGH);
+    if (CNT % 5 == 0) digitalWrite(D11, LOW);
+    if (CNT % 32 == 0) {
+    if (APP_STATUS == APP_DISCONNECTED) digitalWrite(D12, !digitalRead(D12));
+      else if (APP_STATUS == APP_CONNECTED)  digitalWrite(D12, LOW);
+      else  digitalWrite(D12, !digitalRead(D12));
+    }
     if (CNT == 16) check_wifi_connection_status();
     if (CNT == 32 && WIFI_STATUS == WIFI_DISCONNECTED) { reconnect_to_wifi(); CNT = 0;}
     if (CNT == 64) {
@@ -107,8 +114,9 @@ void loop_core1(void *pvParameters) {
       }
     }
     if (CNT == 128) {
+      check_wifi_connection_status();
       if (WIFI_STATUS == WIFI_CONNECTED) {
-          send_json_post_request(API_URL, read_sensors_as_json());
+        send_json_post_request(API_URL, make_json_to_send("post",read_sensors_as_json()));
       }
     }
     
