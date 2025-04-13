@@ -5,13 +5,66 @@
 <div class="col position-relative bg-body-secondary rounded me-4 p-4">
 
     <div class="position-absolute top-0 end-0 bg-body-secondary p-4 rounded z-1 text-end">
-        <div class="px-4 pt-3 pb-2 bg-body-tertiary rounded">
+        <div class="px-4 pt-3 pb-2 bg-body-tertiary rounded border">
             <h1>C122</h1>
         </div>
     </div>
 
     <h1>Room Device</h1>
     <hr>
+
+    <div class="rounded-table-container bg-body-tertiary p-4 rounded mt-2 w-50 border">
+
+        <select class="form-select mb-3 w-50">
+            <option selected>Urządzenie 1</option>
+            <option>Urządzenie 2</option>
+            <option>Urządzenie 3</option>
+        </select>
+        
+        <div class="rounded-table-container bg-body-tertiary p-2 pb-0 rounded mt-2 border w-100">
+            <table class="table align-middle">
+                <tr>
+                    <td>Nazwa:</td>
+                    <td>
+                        <input disabled="text" class="form-control" placeholder="Urządzenie">
+                    </td>
+                </tr>
+                <tr>
+                    <td>UUID:</td>
+                    <td>
+                        <input disabled="text" class="form-control" placeholder="UUID">
+                    </td>
+                </tr>
+                <tr>
+                    <td>Adres IP:</td>
+                    <td>
+                        <input disabled ="text" class="form-control" placeholder="10.20.1.40">
+                    </td>
+                </tr>
+                <tr>
+                    <td>Port:</td>
+                    <td>
+                        <input disabled type="text" class="form-control" placeholder="4888">
+                    </td>
+                </tr>
+                <tr>
+                    <td>Stan:</td>
+                    <td>
+                        <input disabled type="text" class="form-control" placeholder="Dobry">
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <button type="button" class="btn btn-light mt-2 me-1"><span class="bi bi-floppy"></span> Zapisz</button>
+        <button type="button" class="btn btn-light mt-2 me-1"><span class="bi bi-x-square"></span> Anuluj</button>
+
+    </div>
 </div>
 
 {% endblock %}
+
+<!--
+select wybierz urz z listy, save, cancel
+
+-->

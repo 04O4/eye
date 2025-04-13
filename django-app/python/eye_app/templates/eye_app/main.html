@@ -2,7 +2,10 @@
 
 {% block main %}
 
-<div class="container rounded bg-body-secondary pb-4 pt-4 w-auto">
+<div class="container rounded bg-body-secondary pb-4 pt-4 w-75">
+
+    <h1>Witamy w EYE</h1>
+    <hr>
 
     <!--przycisk dodania pokoju, todo: dodać modal/funkcję dodawania pokoju-->
     <button type="button" class="btn btn-light" data-bs-toggle="modal" data-bs-target="#addRoom"><span class="bi bi-plus-square"></span> Dodaj Nowe Pomieszczenie</button>
@@ -47,19 +50,19 @@
     <p class="pt-4 pb-0">Dostępne Pomieszczenia (Alfabetycznie):</p>
 
     <!--div zawierający pokoje-->
-    <div class="container bg-body rounded">
+    <div class="container-fluid bg-body-tertiary border rounded px-4 py-2 mx-0">
         <div class="row">
 
             <!--komórka div reprezentująca pokój, todo: połączyć dynamicznie hrefy i pomiary-->
-            <div class="col-3 py-3">
-                <div class="card card-body bg-body-tertiary">
+            <div class="w-25 py-3">
+                <div class="card card-body">
                     <table class="table">
                         <tr>
-                            <td class="bg-body-tertiary">
+                            <td>
                                 <h2>C122</h2>
                                 <h4 class="bi bi-emoji-smile"></h4>
                             </td>
-                            <td class="bg-body-tertiary">
+                            <td>
                                 <div class="btn-group-vertical float-end" role="group">
                                     <a type="button" class="btn btn-outline-light"
                                         href="{% url 'room_overall' %}">Wejdź</a>
@@ -70,15 +73,15 @@
                         </tr>
                     </table>
                     <ul class="list-group">
-                        <li class="list-group-item bg-body-tertiary">Powietrze: dobry</li>
-                        <li class="list-group-item bg-body-tertiary">Temperatura: dobry</li>
-                        <li class="list-group-item bg-body-tertiary">Wilgotność: dobry</li>
+                        <li class="list-group-item">Powietrze: dobry</li>
+                        <li class="list-group-item">Temperatura: dobry</li>
+                        <li class="list-group-item">Wilgotność: dobry</li>
                     </ul>
                 </div>
             </div>
 
             <!--komórka div reprezentująca pokój, placeholder-->
-            <div class="col-3 py-3">
+            <div class="w-25 py-3">
                 <div class="card card-body">
                     <table class="table">
                         <tr>
@@ -103,7 +106,7 @@
                 </div>
             </div>
 
-            <div class="col-3 py-3">
+            <div class="w-25 py-3">
                 <div class="card card-body">
                     <table class="table">
                         <tr>
@@ -128,7 +131,7 @@
                 </div>
             </div>
 
-            <div class="col-3 py-3">
+            <div class="w-25 py-3">
                 <div class="card card-body">
                     <table class="table">
                         <tr>
@@ -153,7 +156,7 @@
                 </div>
             </div>
 
-            <div class="col-3 py-3">
+            <div class="w-25 py-3">
                 <div class="card card-body">
                     <table class="table">
                         <tr>

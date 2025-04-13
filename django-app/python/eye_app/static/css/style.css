@@ -22,6 +22,9 @@ body {
 .table tr:last-child td,
 .table tr:last-child th {
   border-bottom: none;
-  padding-bottom: 0;
-  margin-bottom: 0;
+}
+
+.auto-resize {
+    resize: none;
+    overflow: hidden;
 }

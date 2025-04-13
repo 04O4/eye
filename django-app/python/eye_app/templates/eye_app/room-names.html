@@ -5,13 +5,88 @@
 <div class="col position-relative bg-body-secondary rounded me-4 p-4">
 
     <div class="position-absolute top-0 end-0 bg-body-secondary p-4 rounded z-1 text-end">
-        <div class="px-4 pt-3 pb-2 bg-body-tertiary rounded">
+        <div class="px-4 pt-3 pb-2 bg-body-tertiary rounded border">
             <h1>C122</h1>
         </div>
     </div>
 
-    <h1>Room Names</h1>
+    <h1>Ustawienia Pojęć</h1>
     <hr>
+
+    <div class="rounded-table-container bg-body-tertiary p-4 rounded mt-2 w-50 border">
+
+        <div class="rounded-table-container bg-body-tertiary p-2 pb-0 rounded mt-2 mb-2 border">
+            <table class="table mb-0">
+                <tr>
+                    <th colspan="2"><h4>Temperatura (°C)</h4></th>
+                    <th><button type="button" class="btn btn-light btn-lg float-end mb-3"><span class="bi bi-pencil-square"></span>
+                            Edytuj</button></th>
+                </tr>
+                <tr>
+                    <td class="text-danger text-center">Zły <span class="bi bi-emoji-frown"></span></td>
+                    <td class="text-warning text-center">Średni <span class="bi bi-emoji-neutral"></span></td>
+                    <td class="text-success text-center">Dobry <span class="bi bi-emoji-smile"></span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="input-group">
+                            <input disabled type="number" class="form-control w-25" placeholder="-">
+                            <input disabled type="number" class="form-control w-25" placeholder="Max">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="input-group">
+                            <input disabled type="number" class="form-control w-25" placeholder="Min">
+                            <input disabled type="number" class="form-control w-25" placeholder="Max">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="input-group">
+                            <input disabled type="number" class="form-control w-25" placeholder="Min">
+                            <input disabled type="number" class="form-control w-25" placeholder="-">
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="rounded-table-container bg-body-tertiary p-2 pb-0 rounded mt-3 border">
+            <table class="table mb-0">
+                <tr>
+                    <th colspan="2"><h4>Wilgotność (g/m3)</h4></th>
+                    <th><button type="button" class="btn btn-light btn-lg float-end mb-3"><span class="bi bi-pencil-square"></span>
+                            Edytuj</button></th>
+                </tr>
+                <tr>
+                    <td class="text-danger text-center">Zły <span class="bi bi-emoji-frown"></span></td>
+                    <td class="text-warning text-center">Średni <span class="bi bi-emoji-neutral"></span></td>
+                    <td class="text-success text-center">Dobry <span class="bi bi-emoji-smile"></span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="input-group">
+                            <input disabled type="number" class="form-control w-25" placeholder="-">
+                            <input disabled type="number" class="form-control w-25" placeholder="Max">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="input-group">
+                            <input disabled type="number" class="form-control w-25" placeholder="Min">
+                            <input disabled type="number" class="form-control w-25" placeholder="Max">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="input-group">
+                            <input disabled type="number" class="form-control w-25" placeholder="Min">
+                            <input disabled type="number" class="form-control w-25" placeholder="-">
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+    </div>
+
 </div>
 
 {% endblock %}

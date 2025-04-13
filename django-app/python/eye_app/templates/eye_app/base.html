@@ -26,10 +26,14 @@
             </div>
             <!--inne przyciski po prawej-->
             <ul class="nav navbar-nav navbar-right">
-                <li><a class="btn btn-light navbar-btn me-2" href="#"><span class="bi bi-cpu"></span> Zarządzanie
+                <li><a class="btn btn-light navbar-btn me-2" href="{% url 'manage_devices' %}"><span
+                            class="bi bi-cpu"></span> Zarządzanie
                         Urządzeniami</a></li>
-                <li><a class="btn btn-light navbar-btn me-2" href="#"><span class="bi bi-person"></span> Zarządzanie
-                        Kontem</a></li>
+                <li><a class="btn btn-light navbar-btn me-2" href="{% url 'manage_accounts' %}"><span
+                            class="bi bi-people"></span> Zarządzanie
+                        Kontami</a></li>
+                <li><a class="btn btn-light navbar-btn me-2" href="#"><span
+                            class="bi bi-person"></span> Własne Konto</a></li>
                 <li><a class="btn btn-light navbar-btn" href="#"><span class="bi bi-box-arrow-right"></span> Wyloguj</a>
                 </li>
             </ul>

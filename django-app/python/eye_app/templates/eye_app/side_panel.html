@@ -5,15 +5,11 @@
     <div class="btn-group-vertical my-2 w-100" role="group">
         <a type="button" class="btn btn-outline-light text-start {% if request.resolver_match.url_name == 'room_overall' %}active{% endif %}" href="{% url 'room_overall' %}">Widok Ogólny</a>
         <a type="button" class="btn btn-outline-light text-start {% if request.resolver_match.url_name == 'room_advanced' %}active{% endif %}" href="{% url 'room_advanced' %}">Widok Zaawansowany</a>
-    </div>
-    <hr>
-    <div class="btn-group-vertical my-2 w-100" role="group">
-        <a type="button" class="btn btn-outline-light text-start {% if request.resolver_match.url_name == 'room_edit' %}active{% endif %}" href="{% url 'room_edit' %}">Edytuj Pomieszczenie</a>
         <a type="button" class="btn btn-outline-light text-start {% if request.resolver_match.url_name == 'room_manage_access' %}active{% endif %}" href="{% url 'room_manage_access' %}">Zarządzanie Dostępem</a>
     </div>
     <hr>
     <div class="btn-group-vertical my-2 w-100" role="group">
-        <a type="button" class="btn btn-outline-light text-start {% if request.resolver_match.url_name == 'room_details' %}active{% endif %}" href="{% url 'room_details' %}">Ustawienia Detali</a>
+        <a type="button" class="btn btn-outline-light text-start {% if request.resolver_match.url_name == 'room_details' %}active{% endif %}" href="{% url 'room_details' %}">Ustawienia Pomieszczenia</a>
         <a type="button" class="btn btn-outline-light text-start {% if request.resolver_match.url_name == 'room_actions' %}active{% endif %}" href="{% url 'room_actions' %}">Ustawienia Akcji</a>
         <a type="button" class="btn btn-outline-light text-start {% if request.resolver_match.url_name == 'room_names' %}active{% endif %}" href="{% url 'room_names' %}">Ustawienia Pojęć</a>
         <a type="button" class="btn btn-outline-light text-start {% if request.resolver_match.url_name == 'room_device' %}active{% endif %}" href="{% url 'room_device' %}">Ustawienia Urządzenia</a>
