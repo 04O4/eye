@@ -51,27 +51,25 @@ bool Sensor::available() {return false;}
 /* - - - */
 
 ENSSensor::ENSSensor(TwoWire& wireRef) : wire(wireRef) {
+  ens160 = new DFRobot_ENS160_I2C(&wire, 0x53);
   this->COM_INTERFACE = COMM_I2C;
   this->DEVICE_TYPE = DEV_ENS160;
 }
 
 void ENSSensor::init() {
-  if (ens160.begin(false)) {
-    ens160.setMode(ENS160_OPMODE_STD);
+  if (ens160->begin() == 0) {  
     FOUND = true;
   } else {
     FOUND = false;
   }
 }
-
 void ENSSensor::update() {
   if (!FOUND) return;
 
-  ens160.measure();
-
-  currentState[0] = ens160.getAQI();
-  currentState[1] = ens160.getTVOC();
-  currentState[2] = ens160.geteCO2();
+  ens160->getENS160Status();
+  currentState[0] = ens160->getAQI();
+  currentState[1] = ens160->getTVOC();
+  currentState[2] = ens160->getECO2();
 }
 
 String ENSSensor::read() {

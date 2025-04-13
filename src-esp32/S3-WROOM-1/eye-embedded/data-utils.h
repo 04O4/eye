@@ -1,7 +1,7 @@
 #include <Wire.h>
 #include <SparkFun_SCD4x_Arduino_Library.h>
 #include <Adafruit_MLX90614.h>
-#include <ScioSense_ENS160.h>
+#include <DFRobot_ENS160.h>
 #include "datatypes.h"
 
 #ifndef DATA_UTILS_H
@@ -36,9 +36,9 @@ class ENSSensor : public Sensor {
     void update() override;
     String read() override;
     bool available() override;
-
+  
   private:
-    ScioSense_ENS160 ens160;
+    DFRobot_ENS160_I2C* ens160; 
     TwoWire& wire;
 };
 

@@ -67,24 +67,25 @@ void setup() {
   // t1.detach();
   init_sensors();
   update_sensors();
-  xTaskCreatePinnedToCore(loop_core0, "Core0", 1000, NULL, 1, NULL, 0);
-  xTaskCreatePinnedToCore(loop_core1, "Core1", 1000, NULL, 1, NULL, 1);
+  xTaskCreatePinnedToCore(loop_core0, "Core0", 2048, NULL, 1, NULL, 0);
+  xTaskCreatePinnedToCore(loop_core1, "Core1", 8192, NULL, 1, NULL, 1);
 
 }
 
 void loop_core0(void *pvParameters) {
   int CNT = 0;
   while (true) {
-    digitalWrite(D10, HIGH);
+    if (CNT % 4 == 0) digitalWrite(D10, HIGH);
 
     serial_read();
-    // if (CNT % 4096) update_sensors();
+    if (CNT % 4096) update_sensors();
 
     // if (CNT % 65536 && NTP_STATUS == NTP_DISCONNECTED && WIFI_STATUS == WIFI_CONNECTED) ntp_init();
     // if (NTP_STATUS == NTP_CONNECTED && CNT % 65537 == 0) {
     //   ntp_update();
     // }
-    digitalWrite(D10, LOW);
+    if (CNT % 5 == 0) digitalWrite(D10, LOW);
+    vTaskDelay(pdMS_TO_TICKS(100));
     CNT++;
   }
 }
@@ -92,10 +93,12 @@ void loop_core0(void *pvParameters) {
 void loop_core1(void *pvParameters) {
   int CNT = 0;
   while (true) {
-    digitalWrite(D11, HIGH);
-    if (CNT % 128 == 0) check_wifi_connection_status();
-    if (CNT % 256 == 0 && WIFI_STATUS == WIFI_DISCONNECTED) { reconnect_to_wifi(); }
-    if (CNT % 512 == 0) {
+    if (CNT % 4 == 0) digitalWrite(D12, HIGH);
+    if (CNT % 5 == 0) digitalWrite(D12, LOW);
+
+    if (CNT == 16) check_wifi_connection_status();
+    if (CNT == 32 && WIFI_STATUS == WIFI_DISCONNECTED) { reconnect_to_wifi(); CNT = 0;}
+    if (CNT == 64) {
       if (WIFI_STATUS == WIFI_DISCONNECTED || WIFI_STATUS == WIFI_CONNECTING) {
       LED_STATE = !LED_STATE;
       digitalWrite(LED, LED_STATE);
@@ -103,13 +106,15 @@ void loop_core1(void *pvParameters) {
         digitalWrite(LED, HIGH);
       }
     }
-    if (CNT % 8192 == 0) {
+    if (CNT == 128) {
       if (WIFI_STATUS == WIFI_CONNECTED) {
-        send_json_post_request(API_URL, read_sensors_as_json());
+          send_json_post_request(API_URL, read_sensors_as_json());
       }
     }
-    digitalWrite(D11, LOW);
+    
+    vTaskDelay(pdMS_TO_TICKS(100));
     CNT++;
+    if (CNT > 130) CNT = 0;
   }
 }
 
