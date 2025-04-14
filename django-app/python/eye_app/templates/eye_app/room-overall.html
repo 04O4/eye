@@ -7,7 +7,7 @@
     <!--nazwa pokoju w prawym górnym kącie strony -->
     <div class="position-absolute top-0 end-0 bg-body-secondary p-4 rounded z-1 text-end">
         <div class="py-2 px-4 bg-body-tertiary rounded border">
-            <h1>C122</h1>
+            <h1><h1>Pokój {{ room.room_number }}</h1></h1>
             <span><small>Czas od ostatniego odświeżenia:</small></span>
             <h5>10s</h5>
         </div>
@@ -53,7 +53,7 @@
 
     <h3>Opis</h3>
     <div class="bg-body-tertiary p-2 rounded w-50 mt-3 border">
-        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Molestiae quidem modi ex velit ea quas fugit impedit est sed dolor nulla vero cum qui, exercitationem aperiam in, officiis aut hic?</p>
+        <p> {{room.description}}</p>
     </div>
 
 </div>

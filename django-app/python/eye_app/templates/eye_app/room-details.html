@@ -29,7 +29,7 @@
                     <td colspan="2">
                         <p class="mt-2 mb-0">Opis:</p>
                         <textarea class="form-control mt-2 auto-resize" placeholder="Opis Pomieszczenia"
-                            oninput="autoResize(this)">Lorem ipsum dolor sit amet consectetur adipisicing elit. Molestiae quidem modi ex velit ea quas fugit impedit est sed dolor nulla vero cum qui, exercitationem aperiam in, officiis aut hic?</textarea>
+                            oninput="autoResize(this)">{{ room.description }}</textarea>
                         <script>
                             function autoResize(txtar) {
                                 txtar.style.height = 'auto';
@@ -44,27 +44,27 @@
                 <tr>
                     <td>Pojemność:</td>
                     <td>
-                        <input type="number" class="form-control" placeholder="Pojemność Pomieszczenia">
+                        <input type="number" class="form-control" value="{{ room.capacity }}">
                     </td>
                 </tr>
                 <tr>
                     <td>Piętro:</td>
                     <td>
-                        <input type="number" class="form-control" placeholder="Piętro Pomieszczenia" value="1">
+                        <input type="number" class="form-control" value="{{ room.floor }}" value="1">
                     </td>
                 </tr>
                 <tr>
                     <td>ID:</td>
                     <td>
-                        <input disabled type="number" class="form-control" placeholder="ID Pomieszczenia">
+                        <input disabled type="number" class="form-control" value="{{ room.id }}">
                     </td>
                 </tr>
                 <tr>
                     <td>Device UUID:</td>
                     <td>
-                        <input disabled type="number" class="form-control" placeholder="Device UUID">
+                        <input disabled type="text" class="form-control" value="-1">
                     </td>
-                </tr>
+                </tr>s
             </table>
         </div>
 
