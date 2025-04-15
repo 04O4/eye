@@ -5,9 +5,9 @@ from django.utils import timezone
 
 
 class SensorDevice(models.Model):
-    device_uuid = models.CharField(max_length=50, unique=True)
-    key = models.IntegerField(null=True, blank=True, verbose_name="Device Key")
-    last_seen = models.DateTimeField(default=timezone.now)
+    device_uuid = models.CharField(max_length=32, unique=True)
+    key = models.CharField(max_length=32, unique=True, null=True, verbose_name="Device Key")
+    last_seen = models.DateTimeField(null=True, default=timezone.now)
 
     def __str__(self):
         return self.device_uuid
@@ -15,10 +15,10 @@ class SensorDevice(models.Model):
 
 class Room(models.Model):
     device_id = models.ForeignKey(SensorDevice, on_delete=models.CASCADE, related_name='Device_ID')
-    room_number = models.CharField(max_length=10, verbose_name="Room number")
+    room_number = models.CharField(max_length=16, verbose_name="Room number")
     floor = models.IntegerField(verbose_name="Floor")
     capacity = models.IntegerField(verbose_name="Max People Inside")
-    description = models.CharField(max_length=100, verbose_name="Description of Room")
+    description = models.CharField(max_length=128, verbose_name="Description of Room")
 
     def __str__(self):
         return self.room_number
