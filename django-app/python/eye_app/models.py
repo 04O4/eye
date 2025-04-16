@@ -6,6 +6,7 @@ from django.utils import timezone
 
 class SensorDevice(models.Model):
     device_uuid = models.CharField(max_length=50, unique=True)
+    ip = models.CharField(max_length=50, unique=True)
     key = models.IntegerField(null=True, blank=True, verbose_name="Device Key")
     last_seen = models.DateTimeField(default=timezone.now)
 
