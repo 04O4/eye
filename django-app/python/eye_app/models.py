@@ -54,3 +54,31 @@ class Measurement(models.Model):
     sen22396 = models.ForeignKey(sen22396, on_delete=models.SET_NULL, null=True)
     dht11 = models.ForeignKey(dht11, on_delete=models.SET_NULL, null=True)
 
+class ParameterRange(models.Model):
+    PARAMETER_CHOICES = [
+        ('temperature', 'Temperature'),
+        ('humidity', 'Humidity'),
+    ]
+
+    QUALITY_CHOICES = [
+        ('bad', 'Zły'),
+        ('medium', 'Średni'),
+        ('good', 'Dobry'),
+    ]
+
+    room = models.ForeignKey(Room, on_delete=models.CASCADE)
+    parameter = models.CharField(max_length=20, choices=PARAMETER_CHOICES)
+    quality = models.CharField(max_length=10, choices=QUALITY_CHOICES)
+    min_value = models.FloatField(null=True, blank=True)
+    max_value = models.FloatField(null=True, blank=True)
+
+    class Meta:
+        unique_together = ('room', 'parameter', 'quality')
+
+class ParameterVisibility(models.Model):
+    room = models.ForeignKey(Room, on_delete=models.CASCADE)
+    parameter = models.CharField(max_length=50)
+    visible = models.BooleanField(default=True)
+
+    class Meta:
+        unique_together = ('room', 'parameter')

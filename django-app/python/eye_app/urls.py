@@ -14,4 +14,7 @@ urlpatterns = [
     path('room-overall/<int:room_id>/', views.room_overall, name='room_overall'),
     path('manage-accounts/', views.manage_accounts, name='manage_accounts'),
     path('manage-devices/', views.manage_devices, name='manage_devices'),
+    path('edit-device/<int:sensordevice_id>/', views.edit_device, name='edit_device'),
+    path('delete-device/<int:sensordevice_id>/', views.delete_device, name='delete_device'),
+    path('room-variables-visibility/<int:room_id>/', views.room_variables_visibility, name='room_variables_visibility'),
 ]

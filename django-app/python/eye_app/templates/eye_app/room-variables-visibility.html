@@ -1,0 +1,37 @@
+{% extends 'eye_app/base.html' %}
+{% block side_panel %} {% include 'eye_app/side_panel.html' %} {% endblock %}
+{% block main %}
+
+<div class="col bg-body-secondary rounded p-4 me-4">
+    <h1>Widoczność Pomiarów – {{ room.room_number }}</h1>
+    <hr>
+    <form method="post">
+        {% csrf_token %}
+        <table class="table table-striped w-50">
+            <thead>
+                <tr>
+                    <th>Pomiar</th>
+                    <th>Widoczny</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for param in parameters %}
+                <tr>
+                    <td>{{ param.label }}</td>
+                    <td>
+                        <input type="checkbox" name="{{ param.key }}"
+                               {% if param.visible %}checked{% endif %}>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="text-end w-50">
+            <button type="submit" class="btn btn-light">
+                <span class="bi bi-save"></span> Zapisz
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
