@@ -15,16 +15,15 @@
 
 <body class="d-flex flex-column min-vh-100">
 
-    <!--górny navbar z logiem i innymi przyciskami-->
+
     <nav class="navbar navbar-expand-lg bg-body-secondary mb-4">
         <div class="container-fluid">
-            <!--logo/przycisk strony głownej-->
+
             <div class="navbar-header">
                 <a class="btn btn-light navbar-btn btn-lg" class="navbar-brand" href="{% url 'main' %}"><span
                         class="bi bi-eye"></span>
                     EYE</a>
             </div>
-            <!--inne przyciski po prawej-->
             <ul class="nav navbar-nav navbar-right">
                 <li><a class="btn btn-light navbar-btn me-2" href="{% url 'manage_devices' %}"><span
                             class="bi bi-cpu"></span> Zarządzanie
@@ -40,7 +39,6 @@
         </div>
     </nav>
 
-    <!--ciało strony-->
     <div class="container-fluid flex-grow-1 d-flex">
         <div class="row w-100">
 
@@ -51,7 +49,6 @@
         </div>
     </div>
 
-    <!--footer-->
     <footer class="container-fluid text-center bg-body-secondary mt-4 pt-4">
         <p>© Grzegorz Lademann, Jakub Lidzbarski, Kamil Grzybek, Jarosław Wojciuk 2025</p>
     </footer>
