@@ -18,7 +18,7 @@
 
 -- Zrzucanie danych dla tabeli eye_db.auth_group_permissions: ~0 rows (około)
 
--- Zrzucanie danych dla tabeli eye_db.auth_permission: ~56 rows (około)
+-- Zrzucanie danych dla tabeli eye_db.auth_permission: ~60 rows (około)
 INSERT INTO `auth_permission` (`id`, `name`, `content_type_id`, `codename`) VALUES
 	(1, 'Can add log entry', 1, 'add_logentry'),
 	(2, 'Can change log entry', 1, 'change_logentry'),
@@ -75,9 +75,16 @@ INSERT INTO `auth_permission` (`id`, `name`, `content_type_id`, `codename`) VALU
 	(53, 'Can add parameter range', 14, 'add_parameterrange'),
 	(54, 'Can change parameter range', 14, 'change_parameterrange'),
 	(55, 'Can delete parameter range', 14, 'delete_parameterrange'),
-	(56, 'Can view parameter range', 14, 'view_parameterrange');
+	(56, 'Can view parameter range', 14, 'view_parameterrange'),
+	(57, 'Can add parameter visibility', 15, 'add_parametervisibility'),
+	(58, 'Can change parameter visibility', 15, 'change_parametervisibility'),
+	(59, 'Can delete parameter visibility', 15, 'delete_parametervisibility'),
+	(60, 'Can view parameter visibility', 15, 'view_parametervisibility');
 
--- Zrzucanie danych dla tabeli eye_db.auth_user: ~0 rows (około)
+-- Zrzucanie danych dla tabeli eye_db.auth_user: ~2 rows (około)
+INSERT INTO `auth_user` (`id`, `password`, `last_login`, `is_superuser`, `username`, `first_name`, `last_name`, `email`, `is_staff`, `is_active`, `date_joined`) VALUES
+	(1, 'pbkdf2_sha256$1000000$fmlh51bxM2Iif68uc2VvTT$M/KmD5lz8znHLMv+JQNC+Yb9cRrUsd3z+M6V9/Slnv8=', '2025-05-17 18:34:46.865877', 0, 'Kamil', 'Kamil', 'Grzybek', 'grzybekkam10@wp.pl', 1, 1, '2025-05-17 17:35:47.741899'),
+	(2, 'pbkdf2_sha256$1000000$AMxYjdnEje2tL2Bl4OrcqR$0+y91kBO1fdWM6otUp184OQEHZ3g+t2xJEBKB7giW1g=', '2025-05-17 18:24:07.025344', 0, 'Jarek', 'Jarosław', 'Wojciuk', 'jarektest@wp.pl', 0, 1, '2025-05-17 18:08:47.062958');
 
 -- Zrzucanie danych dla tabeli eye_db.auth_user_groups: ~0 rows (około)
 
@@ -85,7 +92,7 @@ INSERT INTO `auth_permission` (`id`, `name`, `content_type_id`, `codename`) VALU
 
 -- Zrzucanie danych dla tabeli eye_db.django_admin_log: ~0 rows (około)
 
--- Zrzucanie danych dla tabeli eye_db.django_content_type: ~14 rows (około)
+-- Zrzucanie danych dla tabeli eye_db.django_content_type: ~13 rows (około)
 INSERT INTO `django_content_type` (`id`, `app_label`, `model`) VALUES
 	(1, 'admin', 'logentry'),
 	(3, 'auth', 'group'),
@@ -97,12 +104,13 @@ INSERT INTO `django_content_type` (`id`, `app_label`, `model`) VALUES
 	(10, 'eye_app', 'gy906'),
 	(13, 'eye_app', 'measurement'),
 	(14, 'eye_app', 'parameterrange'),
+	(15, 'eye_app', 'parametervisibility'),
 	(8, 'eye_app', 'room'),
 	(11, 'eye_app', 'sen22396'),
 	(7, 'eye_app', 'sensordevice'),
 	(6, 'sessions', 'session');
 
--- Zrzucanie danych dla tabeli eye_db.django_migrations: ~19 rows (około)
+-- Zrzucanie danych dla tabeli eye_db.django_migrations: ~18 rows (około)
 INSERT INTO `django_migrations` (`id`, `app`, `name`, `applied`) VALUES
 	(1, 'contenttypes', '0001_initial', '2025-04-15 14:12:24.519206'),
 	(2, 'auth', '0001_initial', '2025-04-15 14:12:25.912468'),
@@ -123,9 +131,12 @@ INSERT INTO `django_migrations` (`id`, `app`, `name`, `applied`) VALUES
 	(17, 'auth', '0012_alter_user_first_name_max_length', '2025-04-15 14:12:27.269672'),
 	(18, 'sessions', '0001_initial', '2025-04-15 14:12:27.344535'),
 	(19, 'eye_app', '0001_initial', '2025-04-15 14:19:44.983034'),
-	(20, 'eye_app', '0002_parameterrange', '2025-05-07 12:25:41.404813');
+	(20, 'eye_app', '0002_parameterrange', '2025-05-07 12:25:41.404813'),
+	(21, 'eye_app', '0003_parametervisibility', '2025-05-07 18:46:14.779951');
 
--- Zrzucanie danych dla tabeli eye_db.django_session: ~0 rows (około)
+-- Zrzucanie danych dla tabeli eye_db.django_session: ~1 rows (około)
+INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALUES
+	('ogtuyqoiyfjf1wje5o03yuukuo5wk4my', '.eJxVjDsOwjAQBe_iGln-ZYMp6XMGy-td4wCypTipEHeHSCmgfTPzXiLEbS1h67yEmcRFaHH63TCmB9cd0D3WW5Op1XWZUe6KPGiXUyN-Xg_376DEXr41J6TzYMi65HTGnJEZwEHMpCmO3qZsDSoDADho5bVGVmwdKI88GifeHxJVOFQ:1uGMMw:ViZ6F8rrZwQOmHsCoSn2b8ep_WAaisl2khwRbC4Ax40', '2025-05-31 18:34:46.875881');
 
 -- Zrzucanie danych dla tabeli eye_db.eye_app_dht11: ~8 rows (około)
 INSERT INTO `eye_app_dht11` (`id`, `humidity`, `temperature`) VALUES
@@ -188,9 +199,26 @@ INSERT INTO `eye_app_parameterrange` (`id`, `parameter`, `quality`, `min_value`,
 	(5, 'humidity', 'medium', NULL, NULL, 2),
 	(6, 'humidity', 'good', NULL, NULL, 2);
 
+-- Zrzucanie danych dla tabeli eye_db.eye_app_parametervisibility: ~14 rows (około)
+INSERT INTO `eye_app_parametervisibility` (`id`, `parameter`, `visible`, `room_id`) VALUES
+	(1, 'temperature_ambient', 1, 1),
+	(2, 'temperature_close', 1, 1),
+	(3, 'humidity', 1, 1),
+	(4, 'co2', 1, 1),
+	(5, 'tvoc', 1, 1),
+	(6, 'eco2', 1, 1),
+	(7, 'aqi', 1, 1),
+	(8, 'temperature_ambient', 1, 2),
+	(9, 'temperature_close', 1, 2),
+	(10, 'humidity', 1, 2),
+	(11, 'co2', 1, 2),
+	(12, 'tvoc', 1, 2),
+	(13, 'eco2', 1, 2),
+	(14, 'aqi', 1, 2);
+
 -- Zrzucanie danych dla tabeli eye_db.eye_app_room: ~8 rows (około)
 INSERT INTO `eye_app_room` (`id`, `room_number`, `floor`, `capacity`, `description`, `device_id_id`) VALUES
-	(1, 'C 122', 1, 50, 'Sala Wykładowa', 1),
+	(1, 'C 122', 1, 50, 'Sala Wykładowa', 3),
 	(2, 'C 133', 1, 40, 'Sala Wykładowa', 2),
 	(3, 'C 244', 2, 22, 'Sala Laboratoryjna', 3),
 	(4, 'C 47', 0, 14, 'Sala Laboratoryjna', 1),

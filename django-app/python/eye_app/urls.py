@@ -1,6 +1,7 @@
 from django.urls import path
 from . import views
-from django.contrib.auth import views as v
+from django.contrib.auth import views as auth_views
+from .views import CustomLogoutView
 
 urlpatterns = [
     path('', views.main, name='main'),
@@ -17,4 +18,11 @@ urlpatterns = [
     path('edit-device/<int:sensordevice_id>/', views.edit_device, name='edit_device'),
     path('delete-device/<int:sensordevice_id>/', views.delete_device, name='delete_device'),
     path('room-variables-visibility/<int:room_id>/', views.room_variables_visibility, name='room_variables_visibility'),
+    path('account/add/', views.add_account, name='add_account'),
+    path('account/edit/<int:user_id>/', views.edit_account, name='edit_account'),
+    path('account/delete/<int:user_id>/', views.delete_account, name='delete_account'),
+    path('login/', auth_views.LoginView.as_view(template_name='eye_app/login.html'), name='login'),
+    path('register/', views.register, name='register'),
+    path('logout/', CustomLogoutView.as_view(), name='logout'),
+    path('konto/', views.account_profile, name='account_profile'),
 ]

@@ -15,25 +15,35 @@
 
 <body class="d-flex flex-column min-vh-100">
 
-
     <nav class="navbar navbar-expand-lg bg-body-secondary mb-4">
         <div class="container-fluid">
-
             <div class="navbar-header">
-                <a class="btn btn-light navbar-btn btn-lg" class="navbar-brand" href="{% url 'main' %}"><span
-                        class="bi bi-eye"></span>
-                    EYE</a>
+                <a class="btn btn-light navbar-btn btn-lg" class="navbar-brand" href="{% url 'main' %}">
+                    <span class="bi bi-eye"></span> EYE
+                </a>
             </div>
             <ul class="nav navbar-nav navbar-right">
-                <li><a class="btn btn-light navbar-btn me-2" href="{% url 'manage_devices' %}"><span
-                            class="bi bi-cpu"></span> Zarządzanie
-                        Urządzeniami</a></li>
-                <li><a class="btn btn-light navbar-btn me-2" href="{% url 'manage_accounts' %}"><span
-                            class="bi bi-people"></span> Zarządzanie
-                        Kontami</a></li>
-                <li><a class="btn btn-light navbar-btn me-2" href="#"><span
-                            class="bi bi-person"></span> Własne Konto</a></li>
-                <li><a class="btn btn-light navbar-btn" href="#"><span class="bi bi-box-arrow-right"></span> Wyloguj</a>
+                {% if request.user.is_staff %}
+                <li>
+                    <a class="btn btn-light navbar-btn me-2" href="{% url 'manage_devices' %}">
+                        <span class="bi bi-cpu"></span> Zarządzanie Urządzeniami
+                    </a>
+                </li>
+                <li>
+                    <a class="btn btn-light navbar-btn me-2" href="{% url 'manage_accounts' %}">
+                        <span class="bi bi-people"></span> Zarządzanie Kontami
+                    </a>
+                </li>
+                {% endif %}
+                <li>
+                    <a class="btn btn-light navbar-btn me-2" href="{% url 'account_profile' %}">
+                        <span class="bi bi-person"></span> Własne Konto
+                    </a>
+                </li>
+                <li>
+                    <a class="btn btn-light navbar-btn" href="{% url 'logout' %}">
+                        <span class="bi bi-box-arrow-right"></span> Wyloguj
+                    </a>
                 </li>
             </ul>
         </div>
@@ -41,11 +51,8 @@
 
     <div class="container-fluid flex-grow-1 d-flex">
         <div class="row w-100">
-
             {% block side_panel %}{% endblock %}
-
             {% block main %}{% endblock %}
-
         </div>
     </div>
 
