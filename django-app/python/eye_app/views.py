@@ -1,32 +1,41 @@
-from django.shortcuts import render
-
+from django.shortcuts import render, get_object_or_404
+from .models import  Room
 # Create your views here.
 def main(request):
-    return render(request, 'eye_app/main.html', {})
+    rooms = Room.objects.all()
+    return render(request, 'eye_app/main.html', {'rooms': rooms})
 
-def room_actions(request):
-    return render(request, 'eye_app/room-actions.html', {})
+def room_actions(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+    return render(request, 'eye_app/room-actions.html', {'room': room})
 
-def room_advanced(request):
-    return render(request, 'eye_app/room-advanced.html', {})
+def room_advanced(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+    return render(request, 'eye_app/room-advanced.html', {'room': room})
 
-def room_details(request):
-    return render(request, 'eye_app/room-details.html', {})
+def room_details(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+    return render(request, 'eye_app/room-details.html', {'room': room})
 
-def room_device(request):
-    return render(request, 'eye_app/room-device.html', {})
+def room_device(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+    return render(request, 'eye_app/room-device.html', {'room': room})
 
-def room_edit(request):
-    return render(request, 'eye_app/room-edit.html', {}) #unused
+def room_edit(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+    return render(request, 'eye_app/room-edit.html', {'room': room}) #unused
 
-def room_manage_access(request):
-    return render(request, 'eye_app/room-manage-access.html', {})
+def room_manage_access(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+    return render(request, 'eye_app/room-manage-access.html', {'room': room})
 
-def room_names(request):
-    return render(request, 'eye_app/room-names.html', {})
+def room_names(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+    return render(request, 'eye_app/room-names.html', {'room': room})
 
-def room_overall(request):
-    return render(request, 'eye_app/room-overall.html', {})
+def room_overall(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+    return render(request, 'eye_app/room-overall.html', {'room': room})
 
 def manage_devices(request):
     return render(request, 'eye_app/manage-devices.html', {})

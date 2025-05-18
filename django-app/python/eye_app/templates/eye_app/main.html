@@ -53,134 +53,33 @@
     <div class="container-fluid bg-body-tertiary border rounded px-4 py-2 mx-0">
         <div class="row">
 
-            <!--komórka div reprezentująca pokój, todo: połączyć dynamicznie hrefy i pomiary-->
-            <div class="w-25 py-3">
-                <div class="card card-body">
+                    {% for room in rooms %}
+            <div class="col-3 py-3">
+                <div class="card card-body bg-body-tertiary">
                     <table class="table">
                         <tr>
-                            <td>
-                                <h2>C122</h2>
+                            <td class="bg-body-tertiary">
+                                <h2>{{ room.room_number }}</h2>
                                 <h4 class="bi bi-emoji-smile"></h4>
                             </td>
-                            <td>
+                            <td class="bg-body-tertiary">
                                 <div class="btn-group-vertical float-end" role="group">
                                     <a type="button" class="btn btn-outline-light"
-                                        href="{% url 'room_overall' %}">Wejdź</a>
+                                       href="{% url 'room_overall' room.id %}">Wejdź</a>
                                     <a type="button" class="btn btn-outline-light"
-                                        href="{% url 'room_edit' %}">Edytuj</a>
+                                        href="{% url 'room_edit' room.id %}">Edytuj</a>
                                 </div>
                             </td>
                         </tr>
                     </table>
                     <ul class="list-group">
-                        <li class="list-group-item">Powietrze: dobry</li>
-                        <li class="list-group-item">Temperatura: dobry</li>
-                        <li class="list-group-item">Wilgotność: dobry</li>
+                        <li class="list-group-item bg-body-tertiary">Powietrze: dobry</li>
+                        <li class="list-group-item bg-body-tertiary">Temperatura: dobry</li>
+                        <li class="list-group-item bg-body-tertiary">Wilgotność: dobry</li>
                     </ul>
                 </div>
             </div>
-
-            <!--komórka div reprezentująca pokój, placeholder-->
-            <div class="w-25 py-3">
-                <div class="card card-body">
-                    <table class="table">
-                        <tr>
-                            <td>
-                                <h2>C133</h2>
-                                <h4 class="bi bi-emoji-frown"></h4>
-                            </td>
-                            <td>
-                                <div class="btn-group-vertical float-end" role="group"
-                                    aria-label="Vertical button group">
-                                    <a type="button" class="btn btn-outline-light disabled">Wejdź</a>
-                                    <a type="button" class="btn btn-outline-light disabled">Edytuj</a>
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-                    <ul class="list-group">
-                        <li class="list-group-item">Powietrze: złe</li>
-                        <li class="list-group-item">Temperatura: dobry</li>
-                        <li class="list-group-item">Wilgotność: słaby</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="w-25 py-3">
-                <div class="card card-body">
-                    <table class="table">
-                        <tr>
-                            <td>
-                                <h2>-</h2>
-                                <h4>-</h4>
-                            </td>
-                            <td>
-                                <div class="btn-group-vertical float-end" role="group"
-                                    aria-label="Vertical button group">
-                                    <a type="button" class="btn btn-outline-light disabled">Wejdź</a>
-                                    <a type="button" class="btn btn-outline-light disabled">Edytuj</a>
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-                    <ul class="list-group">
-                        <li class="list-group-item">Powietrze: -</li>
-                        <li class="list-group-item">Temperatura: -</li>
-                        <li class="list-group-item">Wilgotność: -</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="w-25 py-3">
-                <div class="card card-body">
-                    <table class="table">
-                        <tr>
-                            <td>
-                                <h2>-</h2>
-                                <h4>-</h4>
-                            </td>
-                            <td>
-                                <div class="btn-group-vertical float-end" role="group"
-                                    aria-label="Vertical button group">
-                                    <a type="button" class="btn btn-outline-light disabled">Wejdź</a>
-                                    <a type="button" class="btn btn-outline-light disabled">Edytuj</a>
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-                    <ul class="list-group">
-                        <li class="list-group-item">Powietrze: -</li>
-                        <li class="list-group-item">Temperatura: -</li>
-                        <li class="list-group-item">Wilgotność: -</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="w-25 py-3">
-                <div class="card card-body">
-                    <table class="table">
-                        <tr>
-                            <td>
-                                <h2>-</h2>
-                                <h4>-</h4>
-                            </td>
-                            <td>
-                                <div class="btn-group-vertical float-end" role="group"
-                                    aria-label="Vertical button group">
-                                    <a type="button" class="btn btn-outline-light disabled">Wejdź</a>
-                                    <a type="button" class="btn btn-outline-light disabled">Edytuj</a>
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-                    <ul class="list-group">
-                        <li class="list-group-item">Powietrze: -</li>
-                        <li class="list-group-item">Temperatura: -</li>
-                        <li class="list-group-item">Wilgotność: -</li>
-                    </ul>
-                </div>
-            </div>
-
+            {% endfor %}
         </div>
     </div>
 </div>

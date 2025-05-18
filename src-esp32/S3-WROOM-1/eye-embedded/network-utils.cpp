@@ -11,7 +11,9 @@ uint64_t get_server_time() {
     int responseCode = http.GET();
     if (responseCode == 200) {
       String rensponseContext = http.getString();
+      // Serial.println(rensponseContext);
       int start_idx = rensponseContext.indexOf("\"time_epoch_ms\":") + 16;
+      if (start_idx == -1) return (uint64_t)0;
       int end_idx = rensponseContext.indexOf("}", start_idx);
       String epoch_str = rensponseContext.substring(start_idx, end_idx);
       http.end();
@@ -21,10 +23,10 @@ uint64_t get_server_time() {
     else {
       http.end();
       TIME_STATUS = TIME_UNABLE_TO_SYNC;
-      return -1;
+      return (uint64_t)0;
     }
     
-  } else return -1;
+  } else return (uint64_t)0;
 }
 bool check_server_connection() {
   if (ping_server()) {

@@ -6,6 +6,15 @@
 #include "serial-utils.h"
 #include "time-utils.h"
 #include "sensor-utils.h"
+#include "encryption-utils.h"
+
+/* 
+  5) DIODY SYGNALIZACJA PWM
+  3) SZYFROWANIE I DESZYFROWANIE
+  1) PODZIAŁ CZASOWY W LOOP
+  2) PRZETESTOWANIE WSZYSTKICH PRZYPADKOW WLACZNIE Z WYLACZENIEM ROUTERA ORAZ ZMIANIAMI POPRZEZ SERIAL
+  0/4) PlatformIO + arduino ide libs 
+*/
 
 /* - VARIABLES - */
 
@@ -23,6 +32,7 @@ int EYE_SERVER_PORT = 0;
 /* - - - */
 
 String API_URL = "api/post";
+String API_ENCRYPTED_URL = "api/post_encrypted";
 String API_PING_URL = "api/ping";
 String API_TIME_URL = "api/time";
 
@@ -46,6 +56,7 @@ const int UUID_LEN = 32;
 char SERIAL_BUFF[128];
 int SERIAL_BUFF_IDX = 0;
 bool LED_STATE = false;
+bool USE_ENCRYPTION = false;
 
 /* - - - */
 
@@ -102,6 +113,7 @@ void setup() {
 
   init_sensors();
   update_sensors();
+  reset_key_validation();
   xTaskCreatePinnedToCore(loop_core0, "Core0", 2048, NULL, 1, NULL, 0);
   xTaskCreatePinnedToCore(loop_core1, "Core1", 8192, NULL, 1, NULL, 1);
 
@@ -199,7 +211,8 @@ void loop_core1(void *pvParameters) {
     if (CNT == 128) {
       check_wifi_connection_status();
       if (WIFI_STATUS == WIFI_CONNECTED) {
-        send_json_post_request(API_URL, make_json_to_send("post",read_sensors_as_json()));
+        if (!USE_ENCRYPTION) send_json_post_request(API_URL, make_json_to_send("post",read_sensors_as_json()));
+        else {}
       }
     }
     
