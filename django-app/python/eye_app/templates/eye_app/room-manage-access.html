@@ -13,64 +13,49 @@
 
     <h1>Zarządzanie Dostępem</h1>
     <!--cały ten div to tabela z wszystkimi użytkownikami-->
-    <div class="rounded-table-container bg-body-tertiary p-2 pb-0 rounded mt-2 border">
-        <table class="table w-auto mb-0">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Imię</th>
-                    <th>Nazwisko</th>
-                    <th>Grupa</th>
-                    <th>Akcja</th>
-                </tr>
-            </thead>
-            <tbody class="table-group-divider">
-                <tr>
-                    <td>0</td>
-                    <td>Abc</td>
-                    <td>Abc</td>
-                    <td>View</td>
-                    <td>
-                        <div class="btn-group btn-group-sm" role="group">
-                            <a type="button" class="btn btn-primary">Edit</a>
-                            <a type="button" class="btn btn-danger">Delete</a>
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>1</td>
-                    <td>Root</td>
-                    <td>Root</td>
-                    <td>Full</td>
-                    <td>
-                        <div class="btn-group btn-group-sm" role="group">
-                            <a type="button" class="btn btn-primary">Edit</a>
-                            <a type="button" class="btn btn-danger">Delete</a>
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+    <br><br>
+   <div style="max-height: 400px;">
+        <div style="overflow-y: scroll; max-height: 350px;">
+           <table class="table  mb-0">
+                <thead style="position: sticky; top: 0; background: white; z-index: 1;">
+                    <tr>
+                        <th>Użytkownik</th>
+                        <th>Odczyt</th>
+                        <th>Edycja</th>
+                        <th>Akcja</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for access_form in access_forms %}
+                    <tr>
+                        <form method="post" action="{% url 'room_manage_access' room_id=room.id %}">
+                            {% csrf_token %}
+                            <td>{{ access_form.instance.user.username }}</td>
+                            <td>{{ access_form.form.has_read_access }}</td>
+                            <td>{{ access_form.form.has_read_write_access }}</td>
+                            <td>
+                                <input type="hidden" name="access_id" value="{{ access_form.instance.id }}">
+                                {{ access_form.form.room }}
+                                {{ access_form.form.user }}
+                                <button type="submit" class="btn btn-primary">Zapisz</button>
+                                <a class="btn btn-danger" href="{% url 'room_delete_access' room_id=room.id access_id=access_form.instance.id %}">Usuń</a>
+                            </td>
+                        </form>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <hr>
 
-    <!--todo: dodać dynamiczny wybór uzytkowników i przypisanie ich do grup-->
-    <div class="bg-body-tertiary p-2 rounded w-50 mt-4 pb-3 border">
-        <p>Użytkownik:</p>
-        <select class="form-select mb-3 w-50">
-            <option hidden selected>- Wybierz Użytkownika -</option>
-            <option>Abc Abc</option>
-            <option>Root Root</option>
-        </select>
-        <p>Grupa:</p>
-        <select class="form-select mb-3 w-50">
-            <option hidden selected>- Wybierz Grupę -</option>
-            <option>View</option>
-            <option>Full</option>
-        </select>
-        <button type="button" class="btn btn-light mt-2"><span class="bi bi-plus"></span> Dodaj</button>
+    <div class="mt-4">
+        <h4>Dodaj użytkownika</h4>
+        <form method="post" action="{% url 'room_manage_access' room_id=room.id %}">
+            {% csrf_token %}
+            {{ add_form.as_p }}
+            <button type="submit" name="add_access" class="btn btn-success">Dodaj użytkownika</button>
+        </form>
     </div>
 </div>
-
 {% endblock %}
