@@ -6,65 +6,69 @@
 
     <div class="position-absolute top-0 end-0 bg-body-secondary p-4 rounded z-1 text-end">
         <div class="px-4 pt-3 pb-2 bg-body-tertiary rounded border">
-            <h1>C122</h1>
+            <h1>{{ room.room_number }}</h1>
         </div>
     </div>
 
-    <h1>Room Device</h1>
+    <h1>Przypisz urządzenie do pokoju</h1>
     <hr>
 
     <div class="rounded-table-container bg-body-tertiary p-4 rounded mt-2 w-50 border">
 
-        <select class="form-select mb-3 w-50">
-            <option selected>Urządzenie 1</option>
-            <option>Urządzenie 2</option>
-            <option>Urządzenie 3</option>
-        </select>
-        
+
+        <form method="post">
+            {% csrf_token %}
+            <select class="form-select mb-3 w-100" name="device_id" onchange="this.form.submit()">
+                <option disabled {% if not selected_device %}selected{% endif %}>-- Wybierz urządzenie --</option>
+                {% for device in devices %}
+                    <option value="{{ device.id }}" {% if selected_device and selected_device.id == device.id %}selected{% endif %}>
+                        Urządzenie {{ device.id }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+
+
+        {% if selected_device %}
         <div class="rounded-table-container bg-body-tertiary p-2 pb-0 rounded mt-2 border w-100">
-            <table class="table align-middle">
-                <tr>
-                    <td>Nazwa:</td>
-                    <td>
-                        <input disabled="text" class="form-control" placeholder="Urządzenie">
-                    </td>
-                </tr>
-                <tr>
-                    <td>UUID:</td>
-                    <td>
-                        <input disabled="text" class="form-control" placeholder="UUID">
-                    </td>
-                </tr>
-                <tr>
-                    <td>Adres IP:</td>
-                    <td>
-                        <input disabled ="text" class="form-control" placeholder="10.20.1.40">
-                    </td>
-                </tr>
-                <tr>
-                    <td>Port:</td>
-                    <td>
-                        <input disabled type="text" class="form-control" placeholder="4888">
-                    </td>
-                </tr>
-                <tr>
-                    <td>Stan:</td>
-                    <td>
-                        <input disabled type="text" class="form-control" placeholder="Dobry">
-                    </td>
-                </tr>
-            </table>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="device_id" value="{{ selected_device.id }}">
+                <table class="table align-middle">
+                    <tr>
+                        <td>Nazwa:</td>
+                        <td><input disabled type="text" class="form-control" value="Urządzenie {{ selected_device.id }}"></td>
+                    </tr>
+                    <tr>
+                        <td>UUID:</td>
+                        <td><input disabled type="text" class="form-control" value="{{ selected_device.device_uuid }}"></td>
+                    </tr>
+                    <tr>
+                        <td>Adres IP:</td>
+                        <td><input disabled type="text" class="form-control" value="{{ selected_device.ip }}"></td>
+                    </tr>
+                    <tr>
+                        <td>Port:</td>
+                        <td><input disabled type="text" class="form-control" value="N/A"></td>
+                    </tr>
+                    <tr>
+                        <td>Stan:</td>
+                        <td><input disabled type="text" class="form-control" value="Aktywny"></td>
+                    </tr>
+                </table>
+
+                <div class="text-end">
+                    <button type="submit" class="btn btn-light mt-2 me-1">
+                        <span class="bi bi-floppy"></span> Zapisz
+                    </button>
+                    <a href="{% url 'room_device' room.id %}" class="btn btn-light mt-2 me-1">
+                        <span class="bi bi-x-square"></span> Anuluj
+                    </a>
+                </div>
+            </form>
         </div>
-
-        <button type="button" class="btn btn-light mt-2 me-1"><span class="bi bi-floppy"></span> Zapisz</button>
-        <button type="button" class="btn btn-light mt-2 me-1"><span class="bi bi-x-square"></span> Anuluj</button>
-
+        {% endif %}
     </div>
 </div>
 
 {% endblock %}
-
-<!--
-select wybierz urz z listy, save, cancel
-
--->

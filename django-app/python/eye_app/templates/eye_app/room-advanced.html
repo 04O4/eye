@@ -4,54 +4,59 @@
 
 <div class="col position-relative bg-body-secondary rounded me-4 p-4">
 
-    <!--nazwa pokoju w prawym górnym kącie strony -->
     <div class="position-absolute top-0 end-0 bg-body-secondary p-4 rounded z-1 text-end">
         <div class="py-2 px-4 bg-body-tertiary rounded border">
-            <h1>C122</h1>
+            <h1>{{ room.room_number }}</h1>
             <span><small>Czas od ostatniego odświeżenia:</small></span>
             <h5>10s</h5>
         </div>
     </div>
 
     <h1>Widok Zaawansowany</h1><br>
-    <!--todo: spytać grzesia jakie będą prawdziwe przedziały czasowe-->
-    <span>Przediał Czasowy:</span><br>
+
+    <span>Przedział Czasowy:</span><br>
     <select class="form-select w-auto">
         <option>1 Godzina</option>
-        <option>6 Godziny</option>
+        <option>6 Godzin</option>
         <option>24 Godziny</option>
         <option>7 Dni</option>
         <option>1 Miesiąc</option>
-      </select>
+    </select>
     <br><hr>
 
-    <!--div z pomiarem i wykresem, wip-->
+    {% if visibilities.temperature_ambient %}
     <div class="bg-body-tertiary p-2 rounded mt-4 pb-3 me-3 border" style="display: inline-block">
-        <h5>Temperatura:</h5>
+        <h5>Temperatura (otoczenie):</h5>
         <span>Obecnie: </span><span class="text-success">status</span><br>
         <span><small>Wykres:</small></span><br>
         <div class="placeholder placeholder-wave bg-secondary rounded" style="width: 500px; height: 300px;"></div><br>
         <span>Min: wartość, czas</span><br>
         <span>Max: wartość, czas</span>
     </div>
+    {% endif %}
 
+    {% if visibilities.co2 %}
     <div class="bg-body-tertiary p-2 rounded mt-4 pb-3 me-3 border" style="display: inline-block">
-        <h5>CO2:</h5>
+        <h5>CO₂:</h5>
         <span>Obecnie: </span><span class="text-warning">status</span><br>
         <span><small>Wykres:</small></span><br>
         <div class="placeholder placeholder-wave bg-secondary rounded" style="width: 500px; height: 300px;"></div><br>
         <span>Min: wartość, czas</span><br>
         <span>Max: wartość, czas</span>
     </div>
+    {% endif %}
 
+    {% if visibilities.humidity %}
     <div class="bg-body-tertiary p-2 rounded mt-4 pb-3 me-3 border" style="display: inline-block">
-        <h5>Wartość:</h5>
+        <h5>Wilgotność:</h5>
         <span>Obecnie: </span><span class="text-danger">status</span><br>
         <span><small>Wykres:</small></span><br>
         <div class="placeholder placeholder-wave bg-secondary rounded" style="width: 500px; height: 300px;"></div><br>
         <span>Min: wartość, czas</span><br>
         <span>Max: wartość, czas</span>
     </div>
+    {% endif %}
+
 </div>
 
 {% endblock %}

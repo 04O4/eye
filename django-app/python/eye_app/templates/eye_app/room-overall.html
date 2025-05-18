@@ -4,17 +4,16 @@
 
 <div class="col position-relative bg-body-secondary rounded me-4 p-4">
 
-    <!--nazwa pokoju w prawym górnym kącie strony -->
     <div class="position-absolute top-0 end-0 bg-body-secondary p-4 rounded z-1 text-end">
         <div class="py-2 px-4 bg-body-tertiary rounded border">
-            <h1><h1>Pokój {{ room.room_number }}</h1></h1>
+            <h1>Pokój {{ room.room_number }}</h1>
             <span><small>Czas od ostatniego odświeżenia:</small></span>
             <h5>10s</h5>
         </div>
     </div>
 
     <h1>Widok Ogólny</h1>
-    <!--cały ten div to tabela z stanami i pomiarami-->
+
     <div class="rounded-table-container bg-body-tertiary p-2 pb-0 rounded mt-2 border">
         <table class="table w-auto mb-0">
             <thead>
@@ -25,26 +24,69 @@
                 </tr>
             </thead>
             <tbody class="table-group-divider">
+
+                {% if not values %}
                 <tr>
-                    <td>Temperatura</td>
+                    <td colspan="3" class="text-center">Brak dostępnych pomiarów dla tego pokoju.</td>
+                </tr>
+                {% endif %}
+
+                {% if visibilities.temperature_ambient %}
+                <tr>
+                    <td>Temperatura (otoczenie)</td>
                     <td class="text-success">Dobry <span class="bi bi-emoji-smile"></span></td>
-                    <td>23 °C</td>
+                    <td>{{ values.temperature_ambient|default:"Brak danych" }} °C</td>
                 </tr>
+                {% endif %}
+
+                {% if visibilities.temperature_close %}
                 <tr>
-                    <td>SiO2</td>
-                    <td class="text-success">Dobry <span class="bi bi-emoji-smile"></span></td>
-                    <td>5 ug/m3</td>
+                    <td>Temperatura (zbliżenie)</td>
+                    <td class="text-success">Dobry</td>
+                    <td>{{ values.temperature_close|default:"Brak danych" }} °C</td>
                 </tr>
+                {% endif %}
+
+                {% if visibilities.humidity %}
                 <tr>
-                    <td>O2</td>
-                    <td class="text-success">Dobry <span class="bi bi-emoji-smile"></span></td>
-                    <td><span class="placeholder-glow"><span class="placeholder col-3"></span></span></td>
+                    <td>Wilgotność</td>
+                    <td class="text-success">Dobry</td>
+                    <td>{{ values.humidity|default:"Brak danych" }} %</td>
                 </tr>
+                {% endif %}
+
+                {% if visibilities.co2 %}
                 <tr>
-                    <td><span class="placeholder-glow"><span class="placeholder col-7"></span></span></td>
-                    <td class="text-warning">Średni <span class="bi bi-emoji-neutral"></span></td>
-                    <td><span class="placeholder-glow"><span class="placeholder col-5"></span></span></td>
+                    <td>CO₂</td>
+                    <td class="text-success">Dobry</td>
+                    <td>{{ values.co2|default:"Brak danych" }} ppm</td>
                 </tr>
+                {% endif %}
+
+                {% if visibilities.tvoc %}
+                <tr>
+                    <td>TVOC</td>
+                    <td class="text-success">Dobry</td>
+                    <td>{{ values.tvoc|default:"Brak danych" }} ppb</td>
+                </tr>
+                {% endif %}
+
+                {% if visibilities.eco2 %}
+                <tr>
+                    <td>eCO₂</td>
+                    <td class="text-success">Dobry</td>
+                    <td>{{ values.eco2|default:"Brak danych" }} ppm</td>
+                </tr>
+                {% endif %}
+
+                {% if visibilities.aqi %}
+                <tr>
+                    <td>Jakość Powietrza (AQI)</td>
+                    <td class="text-success">Dobry</td>
+                    <td>{{ values.aqi|default:"Brak danych" }}</td>
+                </tr>
+                {% endif %}
+
             </tbody>
         </table>
     </div>
@@ -53,7 +95,7 @@
 
     <h3>Opis</h3>
     <div class="bg-body-tertiary p-2 rounded w-50 mt-3 border">
-        <p> {{room.description}}</p>
+        <p>{{ room.description }}</p>
     </div>
 
 </div>
