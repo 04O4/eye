@@ -27,4 +27,9 @@ urlpatterns = [
     path('register/', views.register, name='register'),
     path('logout/', CustomLogoutView.as_view(), name='logout'),
     path('konto/', views.account_profile, name='account_profile'),
+    path('api/post', views.api_post, name='api_post'),
+    path('api/post_encrypted', views.api_post_encrypted, name='api_post_encrypted'),
+    path('api/ping', views.api_ping, name='api_ping'),
+    path('api/time', views.api_time, name='api_time'),
+
 ]

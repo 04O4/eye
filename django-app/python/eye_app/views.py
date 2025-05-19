@@ -8,8 +8,11 @@ from django.shortcuts import render, get_object_or_404, redirect
 from .models import Room, SensorDevice, Measurement, ens160, gy906, sen22396, ParameterRange, ParameterVisibility, Access
 from django.http import HttpResponse
 from .forms import AccessForm, AddAccessForm
+from django.http import JsonResponse
+import time
 
 # - - permissions
+
 
 @login_required
 
@@ -49,12 +52,15 @@ def main(request):
     rooms = Room.objects.all()
     _rooms = []
     for room in rooms:
-        try:
-            user_access = Access.objects.get(room=room, user=request.user)
-            if user_access.has_read_access or request.user.is_staff:
-                _rooms.append(room)
-        except Access.DoesNotExist:
-            user_access = None
+        if request.user.is_staff:
+            _rooms.append(room)
+        else:
+            try:
+                user_access = Access.objects.get(room=room, user=request.user)
+                if user_access.has_read_access:
+                    _rooms.append(room)
+            except Access.DoesNotExist:
+                user_access = None
 
     return render(request, 'eye_app/main.html', {'rooms': _rooms})
 
@@ -79,8 +85,9 @@ def room_actions(request, room_id):
 def room_advanced(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
     permission_result = check_view_permission(request, room_id)
-    if permission_result is not True:
-        return permission_result
+    if not request.user.is_staff:
+        if permission_result is not True:
+            return permission_result
     try:
         user_access = Access.objects.get(room=room, user=request.user)
     except Access.DoesNotExist:
@@ -256,8 +263,9 @@ def room_overall(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
 
     permission_result = check_view_permission(request, room_id)
-    if permission_result is not True:
-        return permission_result
+    if not request.user.is_staff:
+        if permission_result is not True:
+            return permission_result
 
     try:
         user_access = Access.objects.get(room=room, user=request.user)
@@ -449,3 +457,21 @@ class CustomLogoutView(View):
     def get(self, request):
         logout(request)
         return render(request, 'eye_app/logged_out.html')
+
+
+# -- Embedded_API
+def api_time(request):
+    epoch_ms = int(time.time() * 1000)
+    response_data = {
+        "time_epoch_ms": epoch_ms
+    }
+    print(response_data)
+    return JsonResponse(response_data)
+
+def api_post(request):
+    pass
+
+def api_post_encrypted(request):
+    pass
+def api_ping(request):
+    return JsonResponse({})
