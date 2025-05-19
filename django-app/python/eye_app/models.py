@@ -94,33 +94,60 @@ class Access(models.Model):
 
 class RoomQualities(models.Model):
     room = models.ForeignKey(Room, on_delete=models.CASCADE)
-    bad_temp_otocz = models.FloatField()
-    mid_temp_otocz = models.FloatField()
-    good_temp_otocz = models.FloatField()
+    #5 range zły średni dobry średni2 zły2
+    max_bad_temp_otocz = models.FloatField(default=0)
+    min_mid_temp_otocz = models.FloatField(default=0)
+    max_mid_temp_otocz = models.FloatField(default=0)
+    min_good_temp_otocz = models.FloatField(default=0)
+    max_good_temp_otocz = models.FloatField(default=0)
+    min_mid2_temp_otocz = models.FloatField(default=0)
+    max_mid2_temp_otocz = models.FloatField(default=0)
+    min_bad2_temp_otocz = models.FloatField(default=0)
+    # -inf maxbad minmid maxmid mingood maxgood minmid2 maxmid2 minbad2 +inf
 
-    bad_temp_zbliz = models.FloatField()
-    mid_temp_zbliz = models.FloatField()
-    good_temp_zbliz = models.FloatField()
+    #5 range zły średni dobry średni2 zły2
+    max_bad_temp_zbliz = models.FloatField(default=0)
+    min_mid_temp_zbliz = models.FloatField(default=0)
+    max_mid_temp_zbliz = models.FloatField(default=0)
+    min_good_temp_zbliz = models.FloatField(default=0)
+    max_good_temp_zbliz = models.FloatField(default=0)
+    min_mid2_temp_zbliz = models.FloatField(default=0)
+    max_mid2_temp_zbliz = models.FloatField(default=0)
+    min_bad2_temp_zbliz = models.FloatField(default=0)
 
-    bad_wiglotnosc = models.FloatField()
-    mid_wiglotnosc = models.FloatField()
-    good_wiglotnosc = models.FloatField()
+    #5 range zły średni dobry średni2 zły2
+    max_bad_wiglotnosc = models.FloatField(default=0)
+    min_mid_wiglotnosc = models.FloatField(default=0)
+    max_mid_wiglotnosc = models.FloatField(default=0)
+    min_good_wiglotnosc = models.FloatField(default=0)
+    max_good_wiglotnosc = models.FloatField(default=0)
+    min_mid2_wiglotnosc = models.FloatField(default=0)
+    max_mid2_wiglotnosc = models.FloatField(default=0)
+    min_bad2_wiglotnosc = models.FloatField(default=0)
 
-    bad_co2 = models.FloatField()
-    mid_co2 = models.FloatField()
-    good_co2 = models.FloatField()
+    #3 lower is better
+    max_good_co2 = models.FloatField(default=0)
+    min_mid_co2 = models.FloatField(default=0)
+    max_mid_co2 = models.FloatField(default=0)
+    min_bad_co2 = models.FloatField(default=0)
 
-    bad_tvoc = models.FloatField()
-    mid_tvoc = models.FloatField()
-    good_tvoc = models.FloatField()
+    #3 lower is better
+    max_good_tvoc = models.FloatField(default=0)
+    min_mid_tvoc = models.FloatField(default=0)
+    max_mid_tvoc = models.FloatField(default=0)
+    min_bad_tvoc = models.FloatField(default=0)
 
-    bad_eco2 = models.FloatField()
-    mid_eco2 = models.FloatField()
-    good_eco2 = models.FloatField()
+    #3 lower is better
+    max_good_eco2 = models.FloatField(default=0)
+    min_mid_eco2 = models.FloatField(default=0)
+    max_mid_eco2 = models.FloatField(default=0)
+    min_bad_eco2 = models.FloatField(default=0)
 
-    bad_aqi = models.FloatField()
-    mid_aqi = models.FloatField()
-    good_aqi = models.FloatField()
+    #3 lower is better
+    max_good_aqi = models.FloatField(default=0)
+    min_mid_aqi = models.FloatField(default=0)
+    max_mid_aqi = models.FloatField(default=0)
+    min_bad_aqi = models.FloatField(default=0)
 
 class RoomActions(models.Model):
     room = models.ForeignKey(Room, on_delete=models.CASCADE)

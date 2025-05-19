@@ -5,7 +5,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import logout
 from django.views import View
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Room, SensorDevice, Measurement, ens160, gy906, sen22396, ParameterRange, ParameterVisibility, Access
+from .models import Room, SensorDevice, Measurement, ens160, gy906, sen22396, ParameterRange, ParameterVisibility, Access, RoomQualities
 from django.http import HttpResponse
 from .forms import AccessForm, AddAccessForm
 from django.http import JsonResponse
@@ -14,7 +14,6 @@ import time
 # - - permissions
 
 
-@login_required
 
 def check_view_permission(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
@@ -218,59 +217,68 @@ def room_manage_access(request, room_id):
 @login_required
 def room_names(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
+
     try:
         user_access = Access.objects.get(room=room, user=request.user)
     except Access.DoesNotExist:
         user_access = None
-    permission_result = check_view_edit_permission(request, room_id)
 
+    permission_result = check_view_permission(request, room_id)
     if permission_result is not True:
         return permission_result
-    if request.method == 'POST':
-        for param in ['temperature', 'humidity']:
-            for quality in ['bad', 'medium', 'good']:
-                min_key = f'{param}_{quality}_min'
-                max_key = f'{param}_{quality}_max'
-                min_val = request.POST.get(min_key)
-                max_val = request.POST.get(max_key)
 
-                obj, _ = ParameterRange.objects.get_or_create(
-                    room=room,
-                    parameter=param,
-                    quality=quality
-                )
-                obj.min_value = float(min_val) if min_val else None
-                obj.max_value = float(max_val) if max_val else None
-                obj.save()
-
-        return redirect('room_names', room_id=room.id)
-
-    data = {}
-    for param in ['temperature', 'humidity']:
-        for quality in ['bad', 'medium', 'good']:
-            pr = ParameterRange.objects.filter(room=room, parameter=param, quality=quality).first()
-            data[f'{param}_{quality}_min'] = pr.min_value if pr else ''
-            data[f'{param}_{quality}_max'] = pr.max_value if pr else ''
+    qualities = RoomQualities.objects.filter(room=room).first()
+    data = {f.name: getattr(qualities, f.name) for f in RoomQualities._meta.fields if f.name not in ['id', 'room']} if qualities else {}
 
     return render(request, 'eye_app/room-names.html', {
         'room': room,
         'data': data,
-        'user_access':user_access
+        'user_access': user_access
     })
+
+
+def get_long_quality(value, thresholds):
+    if value is None:
+        return "Brak danych", "text-secondary", "bi-question-circle"
+    if value <= thresholds["max_bad"]:
+        return "Zły", "text-danger", "bi-emoji-frown"
+    elif value <= thresholds["max_mid"]:
+        return "Średni", "text-warning", "bi-emoji-neutral"
+    elif value <= thresholds["max_good"]:
+        return "Dobry", "text-success", "bi-emoji-smile"
+    elif value <= thresholds["max_mid2"]:
+        return "Średni", "text-warning", "bi-emoji-neutral"
+    else:
+        return "Zły", "text-danger", "bi-emoji-frown"
+
+
+def get_short_quality(value, thresholds):
+    if value is None:
+        return "Brak danych", "text-secondary", "bi-question-circle"
+    if value <= thresholds["max_good"]:
+        return "Dobry", "text-success", "bi-emoji-smile"
+    elif value <= thresholds["max_mid"]:
+        return "Średni", "text-warning", "bi-emoji-neutral"
+    else:
+        return "Zły", "text-danger", "bi-emoji-frown"
 
 @login_required
 def room_overall(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
 
-    permission_result = check_view_permission(request, room_id)
-    if not request.user.is_staff:
-        if permission_result is not True:
-            return permission_result
-
     try:
         user_access = Access.objects.get(room=room, user=request.user)
     except Access.DoesNotExist:
         user_access = None
+
+    access = Access.objects.filter(room=room, user=request.user).first()
+    if not ((access and request.user.is_staff) or (access and access.has_read_access)):
+        source_url = request.build_absolute_uri()
+        return render(request, 'eye_app/no_permission.html', {
+            'source': source_url,
+            'room': room,
+            'user_access': user_access
+        })
 
     visibility = {
         v.parameter: v.visible for v in ParameterVisibility.objects.filter(room=room)
@@ -296,10 +304,60 @@ def room_overall(request, room_id):
             values['eco2'] = measurement.ens160.eco2
             values['aqi'] = measurement.ens160.aqi
 
+    rq = RoomQualities.objects.get(room=room)
+
+    qualities = {}
+    qualities["temperature_ambient"] = get_long_quality(values.get("temperature_ambient"), {
+        "max_bad": rq.max_bad_temp_otocz,
+        "max_mid": rq.max_mid_temp_otocz,
+        "max_good": rq.max_good_temp_otocz,
+        "max_mid2": rq.max_mid2_temp_otocz,
+        "min_bad2": rq.min_bad2_temp_otocz,
+    })
+    qualities["temperature_close"] = get_long_quality(values.get("temperature_close"), {
+        "max_bad": rq.max_bad_temp_zbliz,
+        "max_mid": rq.max_mid_temp_zbliz,
+        "max_good": rq.max_good_temp_zbliz,
+        "max_mid2": rq.max_mid2_temp_zbliz,
+        "min_bad2": rq.min_bad2_temp_zbliz,
+    })
+    qualities["humidity"] = get_long_quality(values.get("humidity"), {
+        "max_bad": rq.max_bad_wiglotnosc,
+        "max_mid": rq.max_mid_wiglotnosc,
+        "max_good": rq.max_good_wiglotnosc,
+        "max_mid2": rq.max_mid2_wiglotnosc,
+        "min_bad2": rq.min_bad2_wiglotnosc,
+    })
+    qualities["co2"] = get_short_quality(values.get("co2"), {
+        "max_good": rq.max_good_co2,
+        "min_mid": rq.min_mid_co2,
+        "max_mid": rq.max_mid_co2,
+        "min_bad": rq.min_bad_co2,
+    })
+    qualities["tvoc"] = get_short_quality(values.get("tvoc"), {
+        "max_good": rq.max_good_tvoc,
+        "min_mid": rq.min_mid_tvoc,
+        "max_mid": rq.max_mid_tvoc,
+        "min_bad": rq.min_bad_tvoc,
+    })
+    qualities["eco2"] = get_short_quality(values.get("eco2"), {
+        "max_good": rq.max_good_eco2,
+        "min_mid": rq.min_mid_eco2,
+        "max_mid": rq.max_mid_eco2,
+        "min_bad": rq.min_bad_eco2,
+    })
+    qualities["aqi"] = get_short_quality(values.get("aqi"), {
+        "max_good": rq.max_good_aqi,
+        "min_mid": rq.min_mid_aqi,
+        "max_mid": rq.max_mid_aqi,
+        "min_bad": rq.min_bad_aqi,
+    })
+
     return render(request, 'eye_app/room-overall.html', {
         'room': room,
         'visibilities': visibility,
         'values': values,
+        'qualities': qualities,
         'user_access': user_access
     })
 
