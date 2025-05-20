@@ -11,10 +11,10 @@
 
 /* 
   5) DIODY SYGNALIZACJA PWM
-  3) SZYFROWANIE I DESZYFROWANIE
-  1) PODZIAŁ CZASOWY W LOOP Chyba Done
   2) PRZETESTOWANIE WSZYSTKICH PRZYPADKOW WLACZNIE Z WYLACZENIEM ROUTERA ORAZ ZMIANIAMI POPRZEZ SERIAL
   0/4) PlatformIO + arduino ide libs 
+  1) UUID - wymóg oraz długość 
+  
 */
 
 /* - VARIABLES - */
@@ -71,6 +71,7 @@ bool USE_ENCRYPTION = false;
 String HEX_KEY = "";
 int hexadecimalKeyLength;
 byte ENCRYPTED_BUFFER[512];
+bool FIRST_TRY_AFTER_REEBOOT = true;
 
 
 /* - - - */
@@ -286,24 +287,37 @@ void loop_core1(void *pvParameters) {
 
     /* - SENSORS - */
 // APP_STATUS == APP_CONNECTED
-    if (now - lastSensorSend >= 5000) {
-      if (WIFI_STATUS == WIFI_CONNECTED && APP_STATUS == APP_CONNECTED && ) {
-        if (!IS_ENCRYPTED_KEY){
-          Serial.println("Brak klucza");
+  if (now - lastSensorSend >= 5000) {
+      // && APP_STATUS == APP_CONNECTED
+      if (WIFI_STATUS == WIFI_CONNECTED && APP_STATUS == APP_CONNECTED) {
+        if(FIRST_TRY_AFTER_REEBOOT){
+          if(ENCRYPT_KEY.length() == 64){
+          write_encrypt_key(ENCRYPT_KEY);
+          FIRST_TRY_AFTER_REEBOOT = false;
+          }
+          else{
+            Serial.println("brak klucza we fleshu");
+            FIRST_TRY_AFTER_REEBOOT = false;
+          }
         }
-        else{
-        // if (!USE_ENCRYPTION){
+      else{
+         if (!USE_ENCRYPTION){
             // const char* ENCRYPT_KEY_FLASH = ENCRYPT_KEY.c_str();
             // hex_to_byte_array(ENCRYPT_KEY_FLASH,key2,hexadecimalKeyLength);
             // USE_ENCRYPTION = true;
             // Serial.println("Zrobione z flasha");
             // send_json_post_request(API_ENCRYPTED_URL, make_json_to_send("post",read_sensors_as_json()));
           // Serial.println(WiFi.localIP());
-          // Serial.println(make_json_to_send("post",read_sensors_as_json()));
-          
-        // } 
-        // else 
-        // { 
+          //  Serial.println(make_json_to_send("post",read_sensors_as_json()));
+          Serial.println("JSON bez szyfrowania");
+          send_json_post_request(API_URL,make_json_to_send("post",read_sensors_as_json()));
+         }
+         else 
+        { 
+          if (!IS_ENCRYPTED_KEY)
+          {
+          Serial.println("Brak klucza");
+          }
           //  encrypted_json = encrypt_json_request(make_json_to_send("post",read_sensors_as_json()));
            
           // encrypted_json = encrypt_json_request(read_sensors_as_json());
@@ -330,9 +344,10 @@ void loop_core1(void *pvParameters) {
         // }
         }
       }
+    }
       lastSensorSend = now;
       
-    }
+  }
     
     /* - - - */
 

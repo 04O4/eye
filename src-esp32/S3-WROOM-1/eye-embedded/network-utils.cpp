@@ -56,7 +56,7 @@ bool ping_server() {
 
 void send_json_post_request(String URL, String Body) {
   if (EYE_SERVER_IP == "" || EYE_SERVER_PORT < 1) return;
-  if (!check_server_connection()) return;
+  if (!check_server_confnection()) return;
   HTTPClient http;
   http.setTimeout(2000);
   String server_url = "http://" + EYE_SERVER_IP + ":" + String(EYE_SERVER_PORT) + "/" + URL;

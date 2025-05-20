@@ -45,6 +45,7 @@ void write_uuid(String uuid) {
 void delete_key(){
   ENCRYPT_KEY = "";
   IS_ENCRYPTED_KEY = false;
+  save_string_flash("ENCRYPT_KEY",ENCRYPT_KEY);
 
 }
 
@@ -52,8 +53,10 @@ void delete_key(){
 
 void write_encrypt_key(String key) {
   ENCRYPT_KEY = key;
+  save_string_flash("ENCRYPT_KEY",ENCRYPT_KEY);
   IS_ENCRYPTED_KEY = make_hex_key(ENCRYPT_KEY);
 }
+
 
 // DecareKesForAsS256sncrtptionnnnn
 void write_wifi_ssid(String ssid) {
@@ -158,10 +161,10 @@ void print_help() {
     "![b]{PASSWORD}# -> Write WiFi PASSWORD\n"
     "![c]{10.0.0.2}# -> Write EYE_APP IP\n"
     "![d]{8080}#     -> Write EYE_APP PORT\n" 
-    "![e]{test}#     -> test\n"
+    "![e]{0 or 1}#   -> Do you want to use encryption ?\n"
     "![$$]{UUID}#    -> Write UUID to DEV\n" 
     "![$$$]{KEY}#    -> Write KEY to DEV\n" 
-    "![$$$$]{}#    -> Delete KEY form DEV\n" 
+    "![$$$$]{}#      -> Delete KEY form DEV\n" 
     "![r]{}#         -> Reboot system\n" +
     BOT_LINE + "\n"
   );
@@ -214,6 +217,28 @@ void print_sens_status() {
     "SEN22396 -> " + get_senscdx4x() + "\n" +
     BOT_LINE
   );
+}
+
+void should_use_encryption(String input){
+
+  if (input != "0" && input != "1"){
+    print_ln("WRONG INPUT NUMBER, YOU CAN CHOSE ONLY BETWEEN 0 AND 1 !");
+    print_ln(input + " : " + input.length() + " : " + input[0]);
+    return;
+  }
+  if (input == "0") 
+  {
+    USE_ENCRYPTION = false;
+    save_bool_flash("USE_ENCRYPTION",USE_ENCRYPTION);
+    
+  }
+  else if (input == "1") 
+  {
+    USE_ENCRYPTION = true;
+    save_bool_flash("USE_ENCRYPTION",USE_ENCRYPTION);
+    
+  }
+  
 }
 
 void serial_read() {
@@ -316,6 +341,8 @@ void parse_command() {
     int num = ARGUMENT.toInt();
     if (num == 0) print_ln("( Provided Port is Wrong )");
     write_app_port(num); 
+  } else if (COMMAND == "e") {
+    should_use_encryption(ARGUMENT);
   } else if (COMMAND == "$$") {
     write_uuid(ARGUMENT);
   } else if (COMMAND == "$$$") {

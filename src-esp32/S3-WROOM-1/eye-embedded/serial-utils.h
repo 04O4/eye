@@ -35,3 +35,4 @@ bool isNumber(String time);
 String encrypt_json(String json);
 void decrypt_json();
 void delete_key();
+void should_use_encryption(String input);

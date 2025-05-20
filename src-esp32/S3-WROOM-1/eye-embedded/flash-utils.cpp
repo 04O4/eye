@@ -14,6 +14,7 @@ void load_flash() {
   UUID = does_preference_exists("UUID") ? FLASH.getString("UUID") : "";
 
   ENCRYPT_KEY = does_preference_exists("ENCRYPT_KEY") ? FLASH.getString("ENCRYPT_KEY") : "";
+  USE_ENCRYPTION = does_preference_exists("USE_ENCRYPTION") ? FLASH.getBool("USE_ENCRYPTION") : false;
 }
 
 void save_string_flash(String key, String value) {
@@ -22,7 +23,10 @@ void save_string_flash(String key, String value) {
 
 void save_int_flash(String key, int value) {
   FLASH.putInt(key.c_str(), value);
-  
+}
+
+void save_bool_flash(String key, bool value){
+  FLASH.putBool(key.c_str(), value);
 }
 
 

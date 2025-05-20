@@ -27,7 +27,7 @@ extern String API_PING_URL;
 extern String API_TIME_URL;
 extern String MESSAGE;
 extern int WIFI_CONNECT_ATTEMPTS;
-
+extern bool FIRST_TRY_AFTER_REEBOOT;
 extern String myIP;
 extern String MAC_ADDRESS;
 extern uint64_t  TIME_EPOCHMS;

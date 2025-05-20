@@ -1,3 +1,4 @@
+from Crypto.Util.Padding import unpad
 from django.contrib.auth.models import User
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -9,7 +10,9 @@ from .models import Room, SensorDevice, Measurement, ens160, gy906, sen22396, Pa
 from django.http import HttpResponse
 from .forms import AccessForm, AddAccessForm, RoomForm
 from django.http import JsonResponse
+from Crypto.Cipher import AES
 import time
+import json
 
 # - - permissions
 
@@ -533,8 +536,20 @@ class CustomLogoutView(View):
         logout(request)
         return render(request, 'eye_app/logged_out.html')
 
+def make_json(body_bytes):
+    try:
+        body_str = unpad(body_bytes).decode('utf-8')
+        return json.loads(body_str)
+    except (json.JSONDecodeError, UnicodeDecodeError, IndexError):
+        return ""
+
+def unpad(padded_data: bytes) -> bytes:
+    pad_len = padded_data[-1]
+    return padded_data[:-pad_len]
+
 
 # -- Embedded_API
+@csrf_exempt
 def api_time(request):
     epoch_ms = int(time.time() * 1000)
     response_data = {
@@ -543,10 +558,43 @@ def api_time(request):
     print(response_data)
     return JsonResponse(response_data)
 
+@csrf_exempt
 def api_post(request):
-    pass
+    body = request.body.decode('utf-8') if request.body else "{}"
 
+    try:
+        data = json.loads(body)
+        print(f"Parsed JSON:\n{data}")
+
+    except json.JSONDecodeError:
+        return "Invalid JSON", 400
+    return JsonResponse({}, status=200)
+
+@csrf_exempt
 def api_post_encrypted(request):
-    pass
+    body = request.body.decode('utf-8') if request.body else "{}"
+
+    try:
+        data = json.loads(body)
+        hex_key = "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd"
+        key = bytes.fromhex(hex_key)
+        encrypted_hex = data.get("encrypted")
+        encrypted_bytes = bytes.fromhex(encrypted_hex)
+
+        cipher = AES.new(key,AES.MODE_ECB)
+        decrypted = cipher.decrypt(encrypted_bytes)
+        decrypted_json = make_json(decrypted)
+        if decrypted_json:
+            print("odszyfrowany JSON: ", decrypted_json)
+        else:
+            return "Blasz podczasz odszyfrowania"
+
+    except json.JSONDecodeError:
+        return "Invalid JSON", 400
+    return JsonResponse({}, status=200)
+
+
+
+@csrf_exempt
 def api_ping(request):
     return JsonResponse({})
