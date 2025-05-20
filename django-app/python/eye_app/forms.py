@@ -37,3 +37,19 @@ class AddAccessForm(forms.ModelForm):
         if room:
             existing_users = Access.objects.filter(room=room).values_list('user', flat=True)
             self.fields['user'].queryset = User.objects.exclude(id__in=existing_users)
+
+class RoomForm(forms.ModelForm):
+    class Meta:
+        model = Room
+        fields = ['device_id', 'room_number', 'floor', 'capacity', 'description']
+        labels = {
+            'device_id': 'Urządzenie (SensorDevice)',
+            'room_number': 'Numer pokoju',
+            'floor': 'Piętro',
+            'capacity': 'Maksymalna liczba osób',
+            'description': 'Opis pokoju',
+        }
+        widgets = {
+            'description': forms.TextInput(attrs={'placeholder': 'Opis pokoju'}),
+            'room_number': forms.TextInput(attrs={'placeholder': 'np. A101'}),
+        }

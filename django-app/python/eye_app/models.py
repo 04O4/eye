@@ -2,6 +2,8 @@ from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils import timezone
 from django.conf import settings
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 
 
 class SensorDevice(models.Model):
@@ -15,7 +17,7 @@ class SensorDevice(models.Model):
 
 
 class Room(models.Model):
-    device_id = models.ForeignKey(SensorDevice, on_delete=models.CASCADE, related_name='Device_ID')
+    device_id = models.ForeignKey(SensorDevice, on_delete=models.CASCADE, related_name='Device_ID', null=True, blank=True)
     room_number = models.CharField(max_length=10, verbose_name="Room number")
     floor = models.IntegerField(verbose_name="Floor")
     capacity = models.IntegerField(verbose_name="Max People Inside")
@@ -93,7 +95,9 @@ class Access(models.Model):
         return f"Access for {self.user} to {self.room}"
 
 class RoomQualities(models.Model):
-    room = models.ForeignKey(Room, on_delete=models.CASCADE)
+    # room = models.ForeignKey(Room, on_delete=models.CASCADE)
+    room = models.OneToOneField(Room, on_delete=models.CASCADE, related_name='quality')
+
     #5 range zły średni dobry średni2 zły2
     max_bad_temp_otocz = models.FloatField(default=0)
     min_mid_temp_otocz = models.FloatField(default=0)
@@ -156,3 +160,69 @@ class RoomActions(models.Model):
     max = models.FloatField()
     url = models.URLField()
     port = models.PositiveIntegerField()
+
+DEFAULT_PARAMETERS = [
+    {"key": "temperature_ambient", "label": "Temperatura (otoczenie)"},
+    {"key": "temperature_close", "label": "Temperatura (zbliżenie)"},
+    {"key": "humidity", "label": "Wilgotność"},
+    {"key": "co2", "label": "CO₂"},
+    {"key": "tvoc", "label": "TVOC"},
+    {"key": "eco2", "label": "eCO₂"},
+    {"key": "aqi", "label": "Jakość powietrza (AQI)"},
+]
+
+
+# - - - signals
+@receiver(post_save, sender=Room)
+def create_default_room_quality(sender, instance, created, **kwargs):
+    if created:
+        RoomQualities.objects.create(
+            room=instance,
+            max_good_aqi=1,
+            max_good_co2=600,
+            max_good_eco2=600,
+            max_bad_temp_otocz=15,
+            max_bad_temp_zbliz=15,
+            max_good_temp_otocz=22,
+            max_bad_wiglotnosc=20,
+            max_mid_aqi=3,
+            max_mid_co2=1000,
+            max_mid_eco2=1000,
+            max_mid_temp_otocz=18,
+            max_mid_temp_zbliz=18,
+            max_mid_tvoc=750,
+            max_mid_wiglotnosc=39,
+            max_good_temp_zbliz=22,
+            max_good_tvoc=50,
+            max_good_wiglotnosc=60,
+            min_good_temp_otocz=19,
+            min_good_temp_zbliz=19,
+            max_mid2_temp_otocz=25,
+            min_good_wiglotnosc=40,
+            min_mid_aqi=2,
+            min_mid_co2=601,
+            min_mid_eco2=601,
+            min_mid_temp_otocz=16,
+            min_mid_temp_zbliz=16,
+            min_mid_tvoc=51,
+            min_mid_wiglotnosc=21,
+            max_mid2_temp_zbliz=25,
+            max_mid2_wiglotnosc=80,
+            min_bad2_temp_otocz=26,
+            min_bad2_temp_zbliz=26,
+            min_bad2_wiglotnosc=81,
+            min_bad_aqi=4,
+            min_bad_co2=1001,
+            min_bad_eco2=1001,
+            min_bad_tvoc=751,
+            min_mid2_temp_otocz=23,
+            min_mid2_temp_zbliz=23,
+            min_mid2_wiglotnosc=61
+        )
+        for param in DEFAULT_PARAMETERS:
+            ParameterVisibility.objects.create(
+                room=instance,
+                parameter=param["key"],
+                visible=True
+            )
+# - - -

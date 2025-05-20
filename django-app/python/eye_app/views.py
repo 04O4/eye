@@ -7,7 +7,7 @@ from django.views import View
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Room, SensorDevice, Measurement, ens160, gy906, sen22396, ParameterRange, ParameterVisibility, Access, RoomQualities
 from django.http import HttpResponse
-from .forms import AccessForm, AddAccessForm
+from .forms import AccessForm, AddAccessForm, RoomForm
 from django.http import JsonResponse
 import time
 
@@ -50,6 +50,10 @@ def check_view_edit_permission(request, room_id):
 def main(request):
     rooms = Room.objects.all()
     _rooms = []
+    if request.user.is_staff:
+        form = RoomForm()
+    else:
+        form = None
     for room in rooms:
         if request.user.is_staff:
             _rooms.append(room)
@@ -60,8 +64,19 @@ def main(request):
                     _rooms.append(room)
             except Access.DoesNotExist:
                 user_access = None
+    if request.user.is_staff:
+        if request.method == 'POST':
+            form = RoomForm(request.POST)
+            if form.is_valid():
+                form.save()
+                return redirect('/')
 
-    return render(request, 'eye_app/main.html', {'rooms': _rooms})
+    return render(request, 'eye_app/main.html', {'rooms': _rooms, 'form': form})
+
+@login_required
+def create_room(request):
+    pass
+
 
 @login_required
 def account_profile(request):
@@ -218,14 +233,16 @@ def room_manage_access(request, room_id):
 def room_names(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
 
+
     try:
         user_access = Access.objects.get(room=room, user=request.user)
     except Access.DoesNotExist:
         user_access = None
 
-    permission_result = check_view_permission(request, room_id)
-    if permission_result is not True:
-        return permission_result
+    permission_result = check_view_edit_permission(request, room_id)
+    if not request.user.is_staff:
+        if permission_result is not True:
+            return permission_result
 
     qualities = RoomQualities.objects.filter(room=room).first()
     data = {f.name: getattr(qualities, f.name) for f in RoomQualities._meta.fields if f.name not in ['id', 'room']} if qualities else {}
@@ -272,7 +289,7 @@ def room_overall(request, room_id):
         user_access = None
 
     access = Access.objects.filter(room=room, user=request.user).first()
-    if not ((access and request.user.is_staff) or (access and access.has_read_access)):
+    if not (((access or request.user.is_staff) or (access and access.has_read_access))):
         source_url = request.build_absolute_uri()
         return render(request, 'eye_app/no_permission.html', {
             'source': source_url,

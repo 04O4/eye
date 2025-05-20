@@ -28,8 +28,14 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span class="bi bi-plus-square"></span> Dodaj</button>
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span class="bi bi-x-square"></span> Anuluj</button>
+                        <form method="post">
+                            {% csrf_token %}
+                            {{ form.as_p }}
+                            <button type="submit" class="btn btn-light" data-bs-dismiss="modal"><span class="bi bi-plus-square"></span> Dodaj</button>
+<!--                            <button type="submit">Utwórz</button>-->
+                        </form>
+<!--                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span class="bi bi-plus-square"></span> Dodaj</button>-->
+<!--                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span class="bi bi-x-square"></span> Anuluj</button>-->
                 </div>
 
             </div>

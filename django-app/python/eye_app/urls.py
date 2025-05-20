@@ -5,6 +5,7 @@ from .views import CustomLogoutView
 
 urlpatterns = [
     path('', views.main, name='main'),
+    path('create-room', views.create_room, name='create_room'),
     path('room-actions/<int:room_id>/', views.room_actions, name='room_actions'),
     path('room-advanced/<int:room_id>/', views.room_advanced, name='room_advanced'),
     path('room-details/<int:room_id>/', views.room_details, name='room_details'),

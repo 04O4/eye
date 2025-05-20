@@ -17,13 +17,14 @@ build/
 
 # Virtual environment
 .venv
+.
+
 
 # Django
 *.log
 local_settings.py
 db.sqlite3
 media/
-
 # Migrations
 
 # IDEs and editors
