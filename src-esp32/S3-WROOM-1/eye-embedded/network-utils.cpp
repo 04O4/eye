@@ -33,6 +33,7 @@ bool check_server_connection() {
     HTTPClient http;
     http.setTimeout(2000);
     String server_url = "http://" + EYE_SERVER_IP + ":" + String(EYE_SERVER_PORT) + "/" + API_PING_URL;
+    // String server_url = "http://192.168.0.45:5000/api/ping";
     http.begin(server_url);
     http.addHeader("Content-Type", "application/json");
 

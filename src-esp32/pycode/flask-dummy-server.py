@@ -1,11 +1,12 @@
 from flask import Flask, request
+from Crypto.Cipher import AES
 import time, json, csv, os
 
 app = Flask(__name__)
 
-CSV_FILE = "sensor_data.csv"
+CSV_FILE = "sensor_data_encrypt.csv"
 
-@app.route('/api/post', methods=['POST'])
+@app.route('/api/post_encrypted', methods=['POST', 'GET'])
 def handle_request():
     print(f"Request: {request.method} {request.url}")
     print(f"Headers:\n{dict(request.headers)}")
@@ -15,10 +16,71 @@ def handle_request():
 
     try:
         data = json.loads(body)
-        save_to_csv(data)
-        return "Data saved to CSV", 200
+
+        if "encrypted" in data:
+            print("=========================")
+            print(data.get("encrypted"))
+            print("=========================")
+            hex_key = "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd"
+            key = bytes.fromhex(hex_key)
+            
+            encrypted_hex = data.get("encrypted")
+
+            encrypted_bytes = bytes.fromhex(encrypted_hex)
+
+            cipher = AES.new(key, AES.MODE_ECB)
+            decrypted = cipher.decrypt(encrypted_bytes)
+            decrypted_json = make_json(decrypted)
+            if decrypted_json:
+                print("Odszyfrowany JSON:", decrypted_json)
+                save_to_csv(decrypted_json)
+                return "Odszyfrowane dane zapisane do CSV", 200
+            else:
+                return "Błąd podczas odszyfrowywania lub parsowania JSON", 400
+            
+            
+        else:
+            print(f"Parsed JSON:\n{data}") 
+            save_to_csv(data)
+            return "Data saved to CSV", 200
     except json.JSONDecodeError:
         return "Invalid JSON", 400
+    return 'Otrzymano dane', 200
+
+def make_json(body_bytes):
+    try:
+        body_str = unpad(body_bytes).decode('utf-8')
+        return json.loads(body_str)
+    except (json.JSONDecodeError, UnicodeDecodeError, IndexError):
+        return ""
+
+def unpad(padded_data: bytes) -> bytes:
+    pad_len = padded_data[-1]  
+    return padded_data[:-pad_len]
+
+# @app.route('/api/post', methods=['POST'])
+# def handle_request():
+#     body = request.data
+#     body_str = body.decode('utf-8')
+#     print("Otrzymana zaszyfrowana wiadomość:")
+#     print(body_str)
+#     print("=========================")
+#     print("RAW body (bytes):", body)
+#     print("=========================")
+#     print("RAW body (utf-8):", body.decode('utf-8'))
+#     print("=========================")
+#     try:
+#         data = json.loads(body_str)
+#         if "encrypted" in data:
+#             print("=========================")
+#             print(data.get("encrypted"))
+#             print("=========================")
+#     except json.JSONDecodeError:
+#         return "Invalid JSON", 400
+#     return 'Otrzymano dane', 200
+
+
+
 
 def save_to_csv(data):
     row = {

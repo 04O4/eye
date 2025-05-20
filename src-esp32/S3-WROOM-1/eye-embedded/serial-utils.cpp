@@ -2,11 +2,16 @@
 #include "serial-utils.h"
 #include "flash-utils.h"
 #include "network-utils.h"
-#include "sensor-utils.h"
+#include "sensor-utils.h"       
+#include "encryption-utils.h"      
+
 #define print_ln(x) Serial.println(x)
 
 String TOP_LINE = "__ EYE_OS ___________________________________________________________________\n";
 String BOT_LINE = "_____________________________________________________________________________\n";
+
+
+
 
 void reboot_system() {
   print_ln("( SYSTEM IS REBOOTING )");
@@ -37,18 +42,20 @@ void write_uuid(String uuid) {
   UUID = uuid;
   save_string_flash("UUID", uuid);
 }
-void write_encrypt_key(String key) {
-  if (key.length() != UUID_LEN) {
-    print_ln("( ENCRYPT KEY LENGTH SHOULD BE 32 SYMBOLS )");
-    return;
-  }
-  if (!isHexString(key)) {
-    print_ln("( PROVIDED ENCRYPT KEY IS NOT HEXADECIMAL )");
-    return;
-  }
-  ENCRYPT_KEY = key;
-  save_string_flash("ENCRYPT_KEY", key);
+void delete_key(){
+  ENCRYPT_KEY = "";
+  IS_ENCRYPTED_KEY = false;
+
 }
+
+
+
+void write_encrypt_key(String key) {
+  ENCRYPT_KEY = key;
+  IS_ENCRYPTED_KEY = make_hex_key(ENCRYPT_KEY);
+}
+
+// DecareKesForAsS256sncrtptionnnnn
 void write_wifi_ssid(String ssid) {
   if (ssid.length() <= 0) {
     print_ln("( SSID CAN'T BE EMPTY )");
@@ -83,6 +90,8 @@ bool validate_ip_address(String ip) {
   }
   return true;
 }
+
+
 bool validate_port(int port) {
   if (port > 65535 || port <= 0) {
     print_ln("( PROVIDED PORT IS NOT VALID )");
@@ -95,10 +104,44 @@ void write_app_ip(String ip) {
   EYE_SERVER_IP = ip;
   save_string_flash("EYE_SERVER_IP", ip);
 }
+
+
+String encrypt_json(String json){
+  int encryptedLen = 0;
+  encrypt_value(json.c_str(),ENCRYPTED_BUFFER,encryptedLen);
+  String hexResult = "";
+  for (int i = 0; i < encryptedLen; i++){
+    if (ENCRYPTED_BUFFER[i] < 0x10) hexResult += "0";
+    hexResult += String(ENCRYPTED_BUFFER[i], HEX);
+  }
+  return hexResult;
+}
+
+void decrypt_json(){
+
+char decryptedText[512];
+decrypt_value(ENCRYPTED_BUFFER,ENCRYPTED_JSON_LENGTH,decryptedText);
+Serial.println(decryptedText);
+}
+
 void write_app_port(int port) {
 
   EYE_SERVER_PORT = port;
   save_int_flash("EYE_SERVER_PORT", port);
+}
+
+
+
+void print_msg(){
+  if (MESSAGE){
+    print_ln(
+      TOP_LINE + "\n" +
+      "Your message is -> " + MESSAGE + "\n"
+    );
+  }
+  else{
+    print_ln("There is no message");
+  }
 }
 
 void print_help() {
@@ -115,8 +158,10 @@ void print_help() {
     "![b]{PASSWORD}# -> Write WiFi PASSWORD\n"
     "![c]{10.0.0.2}# -> Write EYE_APP IP\n"
     "![d]{8080}#     -> Write EYE_APP PORT\n" 
+    "![e]{test}#     -> test\n"
     "![$$]{UUID}#    -> Write UUID to DEV\n" 
     "![$$$]{KEY}#    -> Write KEY to DEV\n" 
+    "![$$$$]{}#    -> Delete KEY form DEV\n" 
     "![r]{}#         -> Reboot system\n" +
     BOT_LINE + "\n"
   );
@@ -274,8 +319,10 @@ void parse_command() {
   } else if (COMMAND == "$$") {
     write_uuid(ARGUMENT);
   } else if (COMMAND == "$$$") {
-    write_encrypt_key(ARGUMENT);
-  } else if (COMMAND == "r") {
+    write_encrypt_key(ARGUMENT); 
+  } else if (COMMAND == "$$$$"){
+    delete_key();
+  }else if (COMMAND == "r") {
     reboot_system();
   } else {
     print_ln("( Unknown command, type ? and Enter for help )");

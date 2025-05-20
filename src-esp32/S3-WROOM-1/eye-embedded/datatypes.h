@@ -15,18 +15,17 @@ extern String WIFI_PASSWORD;
 
 extern String EYE_SERVER_IP;
 extern int EYE_SERVER_PORT;
-
 // extern String NTP_SERVER_IP;
 // extern int NTP_SERVER_PORT;
 
 extern String UUID;
 extern String ENCRYPT_KEY;
-
+extern bool IS_ENCRYPTED_KEY;
 extern String API_URL;
 extern String API_ENCRYPTED_URL;
 extern String API_PING_URL;
 extern String API_TIME_URL;
-
+extern String MESSAGE;
 extern int WIFI_CONNECT_ATTEMPTS;
 
 extern String myIP;
@@ -37,7 +36,7 @@ extern char SERIAL_BUFF[128];
 extern int SERIAL_BUFF_IDX;
 
 extern bool USE_ENCRYPTION;
-
+extern String HEX_KEY;
 enum E_WIFI_STATUS { 
   WIFI_DISCONNECTED = 0,
   WIFI_CONNECTING = 1,

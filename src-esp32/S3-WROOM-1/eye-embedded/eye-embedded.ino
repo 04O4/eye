@@ -8,10 +8,11 @@
 #include "sensor-utils.h"
 #include "encryption-utils.h"
 
+
 /* 
   5) DIODY SYGNALIZACJA PWM
   3) SZYFROWANIE I DESZYFROWANIE
-  1) PODZIAŁ CZASOWY W LOOP
+  1) PODZIAŁ CZASOWY W LOOP Chyba Done
   2) PRZETESTOWANIE WSZYSTKICH PRZYPADKOW WLACZNIE Z WYLACZENIEM ROUTERA ORAZ ZMIANIAMI POPRZEZ SERIAL
   0/4) PlatformIO + arduino ide libs 
 */
@@ -27,7 +28,11 @@ String WIFI_PASSWORD = "";
 String EYE_SERVER_IP = "";
 String UUID = "";
 String ENCRYPT_KEY = "";
+bool IS_ENCRYPTED_KEY = false;
 int EYE_SERVER_PORT = 0;
+String MESSAGE = "";
+String encrypted_json = "";
+String decrypted_json = "";
 
 /* - - - */
 
@@ -57,6 +62,23 @@ char SERIAL_BUFF[128];
 int SERIAL_BUFF_IDX = 0;
 bool LED_STATE = false;
 bool USE_ENCRYPTION = false;
+//Zmien wartość na odpowiednią, (43200 = 1 dznień ważny klucz)
+
+
+/* - - - */
+// //nowe
+// abddabddabdxabxdabxdabddabddabzdagddabddabddabddabddabddabddabd
+String HEX_KEY = "";
+int hexadecimalKeyLength;
+byte ENCRYPTED_BUFFER[512];
+
+
+/* - - - */
+
+/* - - - */
+byte key2[];
+char hexadecimalKeyBuffer[128];
+// bool IsEncryptedKeyValid = false;
 
 /* - - - */
 
@@ -110,11 +132,12 @@ void setup() {
   Serial.println("( Type ? and press Enter for help )");
 
   /* - SENSORS - */
-
+Serial.println("Init sensors...");
   init_sensors();
+Serial.println("Init done.");
   update_sensors();
   reset_key_validation();
-  xTaskCreatePinnedToCore(loop_core0, "Core0", 2048, NULL, 1, NULL, 0);
+  xTaskCreatePinnedToCore(loop_core0, "Core0", 4096, NULL, 1, NULL, 0);
   xTaskCreatePinnedToCore(loop_core1, "Core1", 8192, NULL, 1, NULL, 1);
 
   /* - - - */
@@ -124,31 +147,50 @@ void setup() {
 /* - WATCHDOG & HARDWARE */
 
 void loop_core0(void *pvParameters) {
-  int CNT = 0;
-  while (true) {
+  unsigned long lastD10High = 0;
+  unsigned long lastD10Low = 0;
+  unsigned long lastLedToggle = 0;
+  unsigned long lastD12Toggle = 0;
+  unsigned long lastSensorUpdate = 0;
+  unsigned long lastWifiCheck = 0;
+  unsigned long lastReadIp = 0;
+  unsigned long lastReconnect = 0;
 
+  bool ledState = false;
+
+  while (true) {
+    unsigned long now = millis();
     /* - SERIAL - */
     
     serial_read();
 
     /* - LED - */
 
-    if (CNT % 4 == 0) digitalWrite(D10, HIGH);
-    if (CNT % 5 == 0) digitalWrite(D10, LOW);
-    
-    if (CNT % 64 == 0) {
+    if (now - lastD10High  >= 600)
+    {
+      digitalWrite(D10, HIGH);
+      lastD10High = now;
+    } 
+    if (now - lastD10Low  >= 800) 
+    {
+      digitalWrite(D10, LOW);
+      lastD10Low = now;
+    }
+    if (now - lastLedToggle >= 6400) {
       if (WIFI_STATUS == WIFI_DISCONNECTED || WIFI_STATUS == WIFI_CONNECTING) {
       LED_STATE = !LED_STATE;
       digitalWrite(LED, LED_STATE);
       } else if (WIFI_STATUS == WIFI_CONNECTED) {
         digitalWrite(LED, HIGH);
       }
+      lastLedToggle = now;
     }
 
-    if (CNT % 32 == 0) {
+    if (now - lastD12Toggle >= 3200) {
     if (APP_STATUS == APP_DISCONNECTED) digitalWrite(D12, !digitalRead(D12));
       else if (APP_STATUS == APP_CONNECTED)  digitalWrite(D12, LOW);
-      else  digitalWrite(D12, !digitalRead(D12));
+      else { digitalWrite(D12, !digitalRead(D12));}
+      lastD12Toggle = now;
     }
 
     /* - TIME - */
@@ -161,36 +203,65 @@ void loop_core0(void *pvParameters) {
 
     /* - SENSORS - */
 
-    if (CNT % 128) update_sensors();
+     if (now - lastSensorUpdate >= 12800) {
+      update_sensors();
+      lastSensorUpdate = now;
+    }
 
     /* - WIFI - */
 
-    if (CNT % 16 == 0) check_wifi_connection_status();
-
-    if (CNT % 32 == 0 && (myIP == "" || myIP == "0.0.0.0")) {
-      read_ip();
+     if (now - lastWifiCheck >= 1600) {
+      check_wifi_connection_status();
+      lastWifiCheck = now;
     }
-    if (CNT % 32 == 0 && WIFI_STATUS == WIFI_DISCONNECTED) { reconnect_to_wifi(); CNT = 0;}
+
+    if (now - lastReadIp >= 3200) {
+      if (myIP == "" || myIP == "0.0.0.0") {
+        read_ip();
+      }
+      lastReadIp = now;
+    }
+    
+     if (now - lastReconnect >= 3200) {
+      if (WIFI_STATUS == WIFI_DISCONNECTED) {
+        reconnect_to_wifi();
+        lastReconnect = now;
+      }
+    }
 
 
     /* - - - */
     
     vTaskDelay(pdMS_TO_TICKS(100));
-    CNT++;
   }
 }
 
 /* - NETWORK COMMUNICATION - */
 
+
 void loop_core1(void *pvParameters) {
-  int CNT = 0;
+  unsigned long lastTime = 0;
+  unsigned long interval = 1000;
+  unsigned long timeOffset = millis();
+  unsigned long lastTimeSyncAttempt = 0;
+  unsigned long lastLedD11High = 0;
+  unsigned long lastLedD11Low = 0;
+  unsigned long lastSensorSend = 0;
+  unsigned long lastKeyExpirationCheck = 0;
+  
   while (true) {
 
     /* - TIME - */
-    if (CNT % 32 == 0) {
+    unsigned long now = millis() - timeOffset;
+
+    // if (now >= 100000){
+    //   Serial.println("its" + String(now));
+    //   timeOffset = millis();
+    // }
+    if (now - lastTimeSyncAttempt >= 700) {
       if (TIME_STATUS != TIME_SYNC && WIFI_STATUS == WIFI_CONNECTED) {
         uint64_t epoch_ms = get_server_time();
-        Serial.println("( SYNCHRONIZED TIME "+String(epoch_ms)+" MS )");
+        // Serial.println("( SYNCHRONIZED TIME "+String(epoch_ms)+" MS )");
         if (epoch_ms > 0) {
           struct timeval tv;
           tv.tv_sec = epoch_ms / 1000; 
@@ -199,28 +270,79 @@ void loop_core1(void *pvParameters) {
           TIME_STATUS = TIME_SYNC;
         }
       }
+      lastTimeSyncAttempt = now;
     }
 
     /* - LED - */
 
-    if (CNT % 4 == 0) digitalWrite(D11, HIGH);
-    if (CNT % 5 == 0) digitalWrite(D11, LOW);
+     if (now - lastLedD11High >= 600) {
+      digitalWrite(D11, HIGH);
+      lastLedD11High = now;
+    }
+    if (now - lastLedD11Low >= 800) {
+      digitalWrite(D11, LOW);
+      lastLedD11Low = now;
+    }
 
     /* - SENSORS - */
+// APP_STATUS == APP_CONNECTED
+    if (now - lastSensorSend >= 5000) {
+      if (WIFI_STATUS == WIFI_CONNECTED && APP_STATUS == APP_CONNECTED && ) {
+        if (!IS_ENCRYPTED_KEY){
+          Serial.println("Brak klucza");
+        }
+        else{
+        // if (!USE_ENCRYPTION){
+            // const char* ENCRYPT_KEY_FLASH = ENCRYPT_KEY.c_str();
+            // hex_to_byte_array(ENCRYPT_KEY_FLASH,key2,hexadecimalKeyLength);
+            // USE_ENCRYPTION = true;
+            // Serial.println("Zrobione z flasha");
+            // send_json_post_request(API_ENCRYPTED_URL, make_json_to_send("post",read_sensors_as_json()));
+          // Serial.println(WiFi.localIP());
+          // Serial.println(make_json_to_send("post",read_sensors_as_json()));
+          
+        // } 
+        // else 
+        // { 
+          //  encrypted_json = encrypt_json_request(make_json_to_send("post",read_sensors_as_json()));
+           
+          // encrypted_json = encrypt_json_request(read_sensors_as_json());
+          //  send_json_post_request(API_URL, encrypt_json_request(make_json_to_send("post",read_sensors_as_json())));
+            // Serial.println(encrypted_json);
 
-    if (CNT == 128) {
-      check_wifi_connection_status();
-      if (WIFI_STATUS == WIFI_CONNECTED) {
-        if (!USE_ENCRYPTION) send_json_post_request(API_URL, make_json_to_send("post",read_sensors_as_json()));
-        else {}
+            String json_to_encrypt = make_json_to_send("post",read_sensors_as_json());
+            String encrypted_json_new = encrypt_json(json_to_encrypt);
+            String pref = add_encrypt_prefix_json(encrypted_json_new);
+            Serial.println(pref);
+            send_json_post_request(API_ENCRYPTED_URL,pref);
+            // Serial.println("====================================================");
+
+            // decrypt_json();
+
+            // String pref = add_encrypt_prefix_json(encrypted_json);
+
+            // Serial.println(make_json_to_send("post",read_sensors_as_json()));
+            // Serial.println("====================================================");
+            // Serial.println(pref);
+            // send_json_post_request(API_ENCRYPTED_URL,pref);
+            // decrypted_json = decrypt_json();
+            // Serial.println(decrypted_json); 
+        // }
+        }
       }
+      lastSensorSend = now;
+      
     }
     
     /* - - - */
 
     vTaskDelay(pdMS_TO_TICKS(100));
-    CNT++;
-    if (CNT > 130) CNT = 0;
+    if (now > 20000) 
+    {
+    timeOffset = millis();
+    }
+
+    
   }
 }
 

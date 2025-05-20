@@ -1,6 +1,6 @@
 #include "flash-utils.h"
 #include "datatypes.h"
-
+#include "encryption-utils.h"
 bool does_preference_exists(String name) {
   return FLASH.isKey(name.c_str());
 }
@@ -11,8 +11,8 @@ void load_flash() {
 
   EYE_SERVER_IP = does_preference_exists("EYE_SERVER_IP") ? FLASH.getString("EYE_SERVER_IP") : "";
   EYE_SERVER_PORT = does_preference_exists("EYE_SERVER_PORT") ? FLASH.getInt("EYE_SERVER_PORT") : 0;
-
   UUID = does_preference_exists("UUID") ? FLASH.getString("UUID") : "";
+
   ENCRYPT_KEY = does_preference_exists("ENCRYPT_KEY") ? FLASH.getString("ENCRYPT_KEY") : "";
 }
 
@@ -22,4 +22,9 @@ void save_string_flash(String key, String value) {
 
 void save_int_flash(String key, int value) {
   FLASH.putInt(key.c_str(), value);
+  
 }
+
+
+
+

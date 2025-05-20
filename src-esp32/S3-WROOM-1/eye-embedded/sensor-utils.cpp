@@ -62,6 +62,14 @@ String make_json_to_send(String command, String data) {
     );
 }
 
+String add_encrypt_prefix_json(String data){
+  return String(
+    "{"
+    "\"encrypted\":\"" + data + "\""
+    "}"
+  );
+}
+
 String read_sensors_as_json() {
   return String(
         "\"sensors\": [" +
