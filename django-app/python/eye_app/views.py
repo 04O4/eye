@@ -6,6 +6,10 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import logout
 from django.views import View
 from django.shortcuts import render, get_object_or_404, redirect
+from datetime import datetime
+from django.utils import timezone
+from time import strftime, localtime
+import eye_app.models
 from .models import Room, SensorDevice, Measurement, ens160, gy906, sen22396, ParameterRange, ParameterVisibility, Access, RoomQualities
 from django.http import HttpResponse
 from .forms import AccessForm, AddAccessForm, RoomForm
@@ -13,10 +17,10 @@ from django.http import JsonResponse
 from Crypto.Cipher import AES
 import time
 import json
-
+import pytz
 # - - permissions
 
-
+hex_key = "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd"
 
 def check_view_permission(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
@@ -547,6 +551,62 @@ def unpad(padded_data: bytes) -> bytes:
     pad_len = padded_data[-1]
     return padded_data[:-pad_len]
 
+def check_if_dev_is_in_db(data):
+    dev_uuid = data.get("dev_uuid")
+    dev_addr = data.get("dev_addr")
+    europe_warsaw = pytz.timezone('Europe/Warsaw')
+    current_time_warsaw = timezone.now().astimezone(europe_warsaw)
+    current_time = timezone.localtime(timezone.now())
+    device, created = SensorDevice.objects.get_or_create(
+        device_uuid=dev_uuid,
+        defaults={
+            "ip": dev_addr,
+            "key": hex_key,
+            "last_seen": current_time
+        }
+    )
+    if not created:
+        device.ip = dev_addr
+        device.last_seen = current_time
+        device.save()
+    return device
+
+def add_sensors_data(device,sensors):
+    ens160_instance = None
+    gy906_instance = None
+    sen22396_instance = None
+
+    for sensor in sensors:
+        name = sensor.get("name")
+        readings = sensor.get("readings", {})
+
+        if name == "ens160":
+            ens160_instance = ens160.objects.create(
+                aqi=int(readings.get("aqi", 0)),
+                tvoc=int(readings.get("tvoc", 0)),
+                eco2=int(readings.get("eco2", 0))
+            )
+        elif name == "sen22396":
+            sen22396_instance = sen22396.objects.create(
+                co2=int(readings.get("co2", 0)),
+                temperature=int(readings.get("temperature", 0)),
+                humidity=int(readings.get("humidity", 0))
+            )
+        elif name == "mlx90614":
+            gy906_instance = gy906.objects.create(
+                temperature=int(readings.get("object_temperature", 0))
+            )
+
+    timestamp = timezone.now()
+
+    Measurement.objects.create(
+        dev_id=device,
+        timestamp=timestamp,
+        ens160=ens160_instance,
+        gy906=gy906_instance,
+        sen22396=sen22396_instance,
+        dht11=None
+    )
 
 # -- Embedded_API
 @csrf_exempt
@@ -573,24 +633,37 @@ def api_post(request):
 @csrf_exempt
 def api_post_encrypted(request):
     body = request.body.decode('utf-8') if request.body else "{}"
-
+    print(body)
     try:
         data = json.loads(body)
-        hex_key = "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd"
+
+
         key = bytes.fromhex(hex_key)
+        device = check_if_dev_is_in_db(data)
         encrypted_hex = data.get("encrypted")
         encrypted_bytes = bytes.fromhex(encrypted_hex)
 
         cipher = AES.new(key,AES.MODE_ECB)
         decrypted = cipher.decrypt(encrypted_bytes)
         decrypted_json = make_json(decrypted)
-        if decrypted_json:
-            print("odszyfrowany JSON: ", decrypted_json)
-        else:
-            return "Blasz podczasz odszyfrowania"
+        if not decrypted_json:
+            return JsonResponse({"error": "Błąd podczas odszyfrowania"}, status=400)
+
+        sensors = decrypted_json.get("data",{}).get("sensors",[])
+        try:
+            add_sensors_data(device,sensors)
+        except Exception as e:
+            return JsonResponse({"error": f"Błąd przy zapisie danych: {str(e)}"}, status=500)
+
+
 
     except json.JSONDecodeError:
-        return "Invalid JSON", 400
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)
+
+
     return JsonResponse({}, status=200)
 
 

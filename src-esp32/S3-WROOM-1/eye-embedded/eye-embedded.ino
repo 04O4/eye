@@ -57,7 +57,7 @@ E_TIME_STATUS TIME_STATUS = TIME_NOT_SYNC;
 /* - - - */
 
 const int ENCRYPT_KEY_LEN = 32;
-const int UUID_LEN = 32;
+const int UUID_LEN = 64;
 char SERIAL_BUFF[128];
 int SERIAL_BUFF_IDX = 0;
 bool LED_STATE = false;
@@ -287,8 +287,9 @@ void loop_core1(void *pvParameters) {
 
     /* - SENSORS - */
 // APP_STATUS == APP_CONNECTED
-  if (now - lastSensorSend >= 5000) {
+  if (now - lastSensorSend >= 19000) {
       // && APP_STATUS == APP_CONNECTED
+      
       if (WIFI_STATUS == WIFI_CONNECTED && APP_STATUS == APP_CONNECTED) {
         if(FIRST_TRY_AFTER_REEBOOT){
           if(ENCRYPT_KEY.length() == 64){
@@ -324,9 +325,9 @@ void loop_core1(void *pvParameters) {
           //  send_json_post_request(API_URL, encrypt_json_request(make_json_to_send("post",read_sensors_as_json())));
             // Serial.println(encrypted_json);
 
-            String json_to_encrypt = make_json_to_send("post",read_sensors_as_json());
+            String json_to_encrypt = make_json_encrypted_to_send(read_sensors_as_json());
             String encrypted_json_new = encrypt_json(json_to_encrypt);
-            String pref = add_encrypt_prefix_json(encrypted_json_new);
+            String pref = add_encrypt_prefix_json("post",encrypted_json_new);
             Serial.println(pref);
             send_json_post_request(API_ENCRYPTED_URL,pref);
             // Serial.println("====================================================");
@@ -343,6 +344,10 @@ void loop_core1(void *pvParameters) {
             // Serial.println(decrypted_json); 
         // }
         }
+      }
+    } else{
+      if(APP_STATUS == APP_UNABLE_TO_SEND_PACKET){
+        check_server_connection();
       }
     }
       lastSensorSend = now;

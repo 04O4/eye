@@ -6,10 +6,11 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 
+
 class SensorDevice(models.Model):
-    device_uuid = models.CharField(max_length=50, unique=True)
+    device_uuid = models.CharField(max_length=64, unique=True)
     ip = models.CharField(max_length=50, unique=True)
-    key = models.IntegerField(null=True, blank=True, verbose_name="Device Key")
+    key = models.CharField(max_length=64)
     last_seen = models.DateTimeField(default=timezone.now)
 
     def __str__(self):

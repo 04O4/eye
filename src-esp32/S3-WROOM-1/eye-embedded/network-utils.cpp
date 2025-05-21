@@ -29,6 +29,7 @@ uint64_t get_server_time() {
   } else return (uint64_t)0;
 }
 bool check_server_connection() {
+
   if (ping_server()) {
     HTTPClient http;
     http.setTimeout(2000);
@@ -36,12 +37,11 @@ bool check_server_connection() {
     // String server_url = "http://192.168.0.45:5000/api/ping";
     http.begin(server_url);
     http.addHeader("Content-Type", "application/json");
-
     int responseCode = http.GET();
-
+    http.end();
     if (responseCode == 200) APP_STATUS = APP_CONNECTED;
     else APP_STATUS = APP_UNABLE_TO_SEND_PACKET;
-    http.end();
+    
     return (responseCode == 200);
   } else return false;
 }
@@ -49,6 +49,7 @@ bool ping_server() {
   IPAddress server;
   if (!server.fromString(EYE_SERVER_IP)) {
     APP_STATUS = APP_NOT_AVAILABLE;
+
     return false;
   }
   return Ping.ping(server);
@@ -56,7 +57,7 @@ bool ping_server() {
 
 void send_json_post_request(String URL, String Body) {
   if (EYE_SERVER_IP == "" || EYE_SERVER_PORT < 1) return;
-  if (!check_server_confnection()) return;
+  if (!check_server_connection()) return;
   HTTPClient http;
   http.setTimeout(2000);
   String server_url = "http://" + EYE_SERVER_IP + ":" + String(EYE_SERVER_PORT) + "/" + URL;

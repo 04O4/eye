@@ -12,7 +12,8 @@ void init_sensors();
 void update_sensors();
 String read_sensors_as_json();
 String make_json_to_send(String command, String data);
-
+String make_json_encrypted_to_send(String data);
+String add_encrypt_prefix_json(String command, String data);
 String get_mlx90614();
 String get_ens160();
 String get_senscdx4x();

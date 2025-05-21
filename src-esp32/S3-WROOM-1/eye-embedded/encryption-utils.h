@@ -29,6 +29,7 @@ String bytes_to_hex(const byte *data, size_t len);
 
 void encrypt_value(const char* inputText, byte* encrypted, int& outputLen);
 void decrypt_value(const byte* encrypted, int inputLen, char* outputText);
+String make_json_encrypted_to_send(String command, String data);
 
 bool make_hex_key(String strKey);
 extern bool KEY_IS_VALID;

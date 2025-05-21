@@ -62,9 +62,25 @@ String make_json_to_send(String command, String data) {
     );
 }
 
-String add_encrypt_prefix_json(String data){
+String make_json_encrypted_to_send(String data) {
+  return String(
+        "{"
+       
+        " \"dev_mac\":\"" + MAC_ADDRESS + "\"," 
+        " \"data\": {" + data +
+        "}"
+        "}" 
+    );
+}
+
+
+String add_encrypt_prefix_json(String command, String data){
   return String(
     "{"
+    " \"dev_uuid\":\"" + UUID + "\"," 
+    " \"time_epoch\":" + String(TIME_EPOCHMS) + "," 
+     " \"dev_addr\":\"" + myIP + "\","
+     " \"command\": \"" + command + "\"," 
     "\"encrypted\":\"" + data + "\""
     "}"
   );

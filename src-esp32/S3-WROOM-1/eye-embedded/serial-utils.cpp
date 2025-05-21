@@ -32,7 +32,7 @@ bool isHexString(const String &str) {
 
 void write_uuid(String uuid) {
   if (uuid.length() != UUID_LEN) {
-    print_ln("( UUID LENGTH SHOULD BE 32 SYMBOLS )");
+    print_ln("( UUID LENGTH SHOULD BE 64 SYMBOLS )");
     return;
   }
   if (!isHexString(uuid)) {

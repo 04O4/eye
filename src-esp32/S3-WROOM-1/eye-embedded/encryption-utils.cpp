@@ -171,6 +171,23 @@ else{
   }
 }
 
+// String make_json_to_send(String command, String data) {
+//   return String(
+//         "{"
+//         " \"dev_uuid\":\"" + UUID + "\"," 
+//         " \"dev_addr\":\"" + myIP + "\"," 
+//         " \"dev_mac\":\"" + MAC_ADDRESS + "\"," 
+//         " \"time_epoch\":" + String(TIME_EPOCHMS) + "," 
+//         " \"command\": \"" + command + "\"," 
+//         " \"data\": {" + data +
+//         "}"
+//         "}" 
+//     );
+// }
+
+
+
+
 
 void decrypt_value(const byte* encrypted, int inputLen, char* outputText) {
   if (sizeof(key) != 32) {
