@@ -554,22 +554,15 @@ def unpad(padded_data: bytes) -> bytes:
 def check_if_dev_is_in_db(data):
     dev_uuid = data.get("dev_uuid")
     dev_addr = data.get("dev_addr")
-    europe_warsaw = pytz.timezone('Europe/Warsaw')
-    current_time_warsaw = timezone.now().astimezone(europe_warsaw)
-    current_time = timezone.localtime(timezone.now())
-    device, created = SensorDevice.objects.get_or_create(
-        device_uuid=dev_uuid,
-        defaults={
-            "ip": dev_addr,
-            "key": hex_key,
-            "last_seen": current_time
-        }
-    )
-    if not created:
+
+    try:
+        device = SensorDevice.objects.get(device_uuid=dev_uuid)
         device.ip = dev_addr
-        device.last_seen = current_time
+        device.last_seen = timezone.now()
         device.save()
-    return device
+        return device
+    except SensorDevice.DoesNotExist:
+        return JsonResponse({"error": "There is no such a device in db"}, status=400)
 
 def add_sensors_data(device,sensors):
     ens160_instance = None

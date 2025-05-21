@@ -142,6 +142,8 @@ Serial.println("Init done.");
   xTaskCreatePinnedToCore(loop_core1, "Core1", 8192, NULL, 1, NULL, 1);
 
   /* - - - */
+  setenv("TZ", "CET-1CEST,M3.5.0/2,M10.5.0/3", 1);
+  tzset();
 
 }
 
@@ -287,10 +289,10 @@ void loop_core1(void *pvParameters) {
 
     /* - SENSORS - */
 // APP_STATUS == APP_CONNECTED
-  if (now - lastSensorSend >= 19000) {
+  if (now - lastSensorSend >= 59000) {
       // && APP_STATUS == APP_CONNECTED
       
-      if (WIFI_STATUS == WIFI_CONNECTED && APP_STATUS == APP_CONNECTED) {
+      if (WIFI_STATUS == WIFI_CONNECTED && APP_STATUS == APP_CONNECTED && UUID.length() == 64) {
         if(FIRST_TRY_AFTER_REEBOOT){
           if(ENCRYPT_KEY.length() == 64){
           write_encrypt_key(ENCRYPT_KEY);
@@ -357,7 +359,7 @@ void loop_core1(void *pvParameters) {
     /* - - - */
 
     vTaskDelay(pdMS_TO_TICKS(100));
-    if (now > 20000) 
+    if (now > 100000) 
     {
     timeOffset = millis();
     }
