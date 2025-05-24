@@ -102,25 +102,138 @@ def room_actions(request, room_id):
         return permission_result
     return render(request, 'eye_app/room-actions.html', {'room': room, 'user_access': user_access})
 
+#chatgpt powiediał mi to dodać
+from django.shortcuts import render, get_object_or_404
+from django.utils.timezone import is_naive, make_aware, localtime, now
+from django.utils.dateparse import parse_datetime
+from datetime import timedelta, timezone
+from django.db.models import Min, Max
+from .models import Room, Access, ParameterVisibility, Measurement
+from django.contrib.auth.decorators import login_required
+
 @login_required
 def room_advanced(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
-    permission_result = check_view_permission(request, room_id)
-    if not request.user.is_staff:
-        if permission_result is not True:
-            return permission_result
-    try:
-        user_access = Access.objects.get(room=room, user=request.user)
-    except Access.DoesNotExist:
-        user_access = None
 
+    # Permission check
+    access = Access.objects.filter(room=room, user=request.user).first()
+    if not (request.user.is_staff or (access and access.has_read_access)):
+        return render(request, 'eye_app/no_permission.html', {'room': room})
+
+    # Visibility settings
     visibilities = {
         pv.parameter: pv.visible
         for pv in ParameterVisibility.objects.filter(room=room)
     }
+
+    # Get timestamp range for device
+    timestamp_range = Measurement.objects.filter(dev_id=room.device_id).aggregate(
+        earliest=Min("timestamp"),
+        latest=Max("timestamp")
+    )
+
+    earliest = timestamp_range["earliest"]
+    latest = timestamp_range["latest"]
+
+    # Localize earliest and latest for display (if they exist)
+    if earliest:
+        earliest_local = localtime(earliest)
+    else:
+        earliest_local = localtime(now())
+
+    if latest:
+        full_range_end_dt = localtime(latest) + timedelta(minutes=1)
+    else:
+        full_range_end_dt = localtime(now()) + timedelta(minutes=1)
+    
+    full_range_start_val = earliest_local.strftime('%Y-%m-%dT%H:%M')
+    full_range_end_val = full_range_end_dt.strftime('%Y-%m-%dT%H:%M')
+
+    # Parse or calculate start and end time from GET params
+    start_str = request.GET.get("start")
+    end_str = request.GET.get("end")
+
+    if start_str:
+        start = parse_datetime(start_str)
+        if is_naive(start):
+            start = make_aware(start)
+        start = localtime(start)
+    else:
+        start = earliest or localtime(now())
+
+    if end_str:
+        end = parse_datetime(end_str)
+        if is_naive(end):
+            end = make_aware(end)
+        end = localtime(end)
+    else:
+        end = latest or localtime(now())
+
+    # Convert start and end back to UTC for DB filtering
+    start_utc = start.astimezone(timezone.utc)
+    end_utc = end.astimezone(timezone.utc)
+
+    # Fetch data with UTC timestamps
+    measurements = (
+        Measurement.objects
+        .filter(dev_id=room.device_id, timestamp__range=(start_utc, end_utc))
+        .order_by('timestamp')
+        .select_related('sen22396', 'ens160', 'gy906', 'dht11')
+    )
+
+    # Data formatter: timestamps localized before formatting
+    def extract_series(ms, accessor):
+        result = []
+        for m in ms:
+            try:
+                val = accessor(m)
+                if val is not None:
+                    ts = m.timestamp
+                    if is_naive(ts):
+                        ts = make_aware(ts)
+                    ts_local = localtime(ts)
+                    result.append({
+                        "x": ts_local.strftime('%Y-%m-%d %H:%M:%S'),
+                        "y": val
+                    })
+            except Exception:
+                continue
+        return result
+
+    chart_data = {
+        "temperature_ambient": extract_series(measurements, lambda m: m.sen22396.temperature if m.sen22396 else None),
+        "humidity": extract_series(measurements, lambda m: m.sen22396.humidity if m.sen22396 else None),
+        "co2": extract_series(measurements, lambda m: m.sen22396.co2 if m.sen22396 else None),
+        "temperature_close": extract_series(measurements, lambda m: m.gy906.temperature if m.gy906 else None),
+        "tvoc": extract_series(measurements, lambda m: m.ens160.tvoc if m.ens160 else None),
+        "eco2": extract_series(measurements, lambda m: m.ens160.eco2 if m.ens160 else None),
+        "aqi": extract_series(measurements, lambda m: m.ens160.aqi if m.ens160 else None),
+    }
+
+    parameters = [
+        {"key": "temperature_ambient", "label": "Temperatura (otoczenie)"},
+        {"key": "temperature_close", "label": "Temperatura (zbliżenie)"},
+        {"key": "humidity", "label": "Wilgotność"},
+        {"key": "co2", "label": "CO₂"},
+        {"key": "tvoc", "label": "TVOC"},
+        {"key": "eco2", "label": "eCO₂"},
+        {"key": "aqi", "label": "Jakość powietrza (AQI)"},
+    ]
+
     return render(request, 'eye_app/room-advanced.html', {
-        'room': room, 'visibilities': visibilities, 'user_access': user_access
+        "room": room,
+        "visibilities": visibilities,
+        "user_access": access,
+        "chart_data": chart_data,
+        "parameters": parameters,
+        "start": start.strftime('%Y-%m-%dT%H:%M'),  # for <input type=datetime-local>
+        "end": end.strftime('%Y-%m-%dT%H:%M'),
+        "start_iso": start.strftime('%Y-%m-%d %H:%M:%S'),  # for D3 axis min
+        "end_iso": end.strftime('%Y-%m-%d %H:%M:%S'),
+        "full_range_start": full_range_start_val,
+        "full_range_end": full_range_end_val,
     })
+
 
 @login_required
 def room_details(request, room_id):

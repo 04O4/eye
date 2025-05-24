@@ -17,43 +17,64 @@
     <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-3 border">
         <h4>Temperatura Otoczenia (°C)</h4>
         <table class="table table-bordered text-center align-middle">
-            <thead>
-                <tr>
-                    <th class="text-warning">-∞</th>
-                    <th class="text-danger">Maksymalnie Zły <span class="bi bi-emoji-frown"></span></th>
-                    <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-success">Minimalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                    <th class="text-success">Maksymalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                    <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-warning">Minimalnie Zły <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-warning">+∞</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td></td>
-                    <td class="text-danger">{{ data.max_bad_temp_otocz }}</td>
-                    <td class="text-warning">{{ data.min_mid_temp_otocz }}</td>
-                    <td class="text-warning">{{ data.max_mid_temp_otocz }}</td>
-                    <td class="text-success">{{ data.min_good_temp_otocz }}</td>
-                    <td class="text-success">{{ data.max_good_temp_otocz }}</td>
-                    <td class="text-warning">{{ data.min_mid2_temp_otocz }}</td>
-                    <td class="text-warning">{{ data.max_mid2_temp_otocz }}</td>
-                    <td class="text-warning">{{ data.min_bad2_temp_otocz }}</td>
-                    <td></td>
-                </tr>
-            </tbody>
+            <tr>
+                <td class="text-danger infinity-sign px-2" rowspan="2">-∞</td>
+                <th class="text-danger">Maksymalnie Zły <span class="bi bi-emoji-frown"></span></th>
+                <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
+                <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
+                <th class="text-success">Minimalnie Dobry <span class="bi bi-emoji-smile"></span></th>
+                <th class="text-success">Maksymalnie Dobry <span class="bi bi-emoji-smile"></span></th>
+                <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
+                <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
+                <th class="text-danger">Minimalnie Zły <span class="bi bi-emoji-frown"></span></th>
+                <td class="text-danger infinity-sign px-2" rowspan="2">+∞</td>
+            </tr>
+            <tr>
+                <td class="text-danger">{{ data.max_bad_temp_otocz }}</td>
+                <td class="text-warning">{{ data.min_mid_temp_otocz }}</td>
+                <td class="text-warning">{{ data.max_mid_temp_otocz }}</td>
+                <td class="text-success">{{ data.min_good_temp_otocz }}</td>
+                <td class="text-success">{{ data.max_good_temp_otocz }}</td>
+                <td class="text-warning">{{ data.min_mid2_temp_otocz }}</td>
+                <td class="text-warning">{{ data.max_mid2_temp_otocz }}</td>
+                <td class="text-danger">{{ data.min_bad2_temp_otocz }}</td>
+            </tr>
         </table>
     </div>
 
     <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
         <h4>Temperatura Zbliżeniowa (°C)</h4>
         <table class="table table-bordered text-center align-middle">
-            <thead>
+            <tr>
+                <td class="text-danger infinity-sign px-2" rowspan="2">-∞</td>
+                <th class="text-danger">Maksymalnie Zły <span class="bi bi-emoji-frown"></span></th>
+                <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
+                <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
+                <th class="text-success">Minimalnie Dobry <span class="bi bi-emoji-smile"></span></th>
+                <th class="text-success">Maksymalnie Dobry <span class="bi bi-emoji-smile"></span></th>
+                <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
+                <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
+                <th class="text-danger">Minimalnie Zły <span class="bi bi-emoji-frown"></span></th>
+                <td class="text-danger infinity-sign px-2" rowspan="2">+∞</td>
+            </tr>
+            <tr>
+                <td class="text-danger">{{ data.max_bad_temp_zbliz }}</td>
+                <td class="text-warning">{{ data.min_mid_temp_zbliz }}</td>
+                <td class="text-warning">{{ data.max_mid_temp_zbliz }}</td>
+                <td class="text-success">{{ data.min_good_temp_zbliz }}</td>
+                <td class="text-success">{{ data.max_good_temp_zbliz }}</td>
+                <td class="text-warning">{{ data.min_mid2_temp_zbliz }}</td>
+                <td class="text-warning">{{ data.max_mid2_temp_zbliz }}</td>
+                <td class="text-danger">{{ data.min_bad2_temp_zbliz }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
+        <h4>Wilgotność (%)</h4>
+        <table class="table table-bordered text-center align-middle">
                 <tr>
-                    <th class="text-warning">-∞</th>
+                    <td class="text-danger infinity-sign px-2" rowspan="2">-∞</td>
                     <th class="text-danger">Maksymalnie Zły <span class="bi bi-emoji-frown"></span></th>
                     <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
                     <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
@@ -61,62 +82,19 @@
                     <th class="text-success">Maksymalnie Dobry <span class="bi bi-emoji-smile"></span></th>
                     <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
                     <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-warning">Minimalnie Zły <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-warning">+∞</th>
+                    <th class="text-danger">Minimalnie Zły <span class="bi bi-emoji-frown"></span></th>
+                    <td class="text-danger infinity-sign px-2" rowspan="2">+∞</td>
                 </tr>
-            </thead>
-            <tbody>
                 <tr>
-                    <td></td>
-                    <td class="text-danger">{{ data.max_bad_temp_zbliz }}</td>
-                    <td class="text-warning">{{ data.min_mid_temp_zbliz }}</td>
-                    <td class="text-warning">{{ data.max_mid_temp_zbliz }}</td>
-                    <td class="text-success">{{ data.min_good_temp_zbliz }}</td>
-                    <td class="text-success">{{ data.max_good_temp_zbliz }}</td>
-                    <td class="text-warning">{{ data.min_mid2_temp_zbliz }}</td>
-                    <td class="text-warning">{{ data.max_mid2_temp_zbliz }}</td>
-                    <td class="text-warning">{{ data.min_bad2_temp_zbliz }}</td>
-                    <td></td>
+                    <td class="text-danger">{{ data.max_bad_wiglotnosc }}</td>
+                    <td class="text-warning">{{ data.min_mid_wiglotnosc }}</td>
+                    <td class="text-warning">{{ data.max_mid_wiglotnosc }}</td>
+                    <td class="text-success">{{ data.min_good_wiglotnosc }}</td>
+                    <td class="text-success">{{ data.max_good_wiglotnosc }}</td>
+                    <td class="text-warning">{{ data.min_mid2_wiglotnosc }}</td>
+                    <td class="text-warning">{{ data.max_mid2_wiglotnosc }}</td>
+                    <td class="text-danger">{{ data.min_bad2_wiglotnosc }}</td>
                 </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
-        <h4>Wilgotność (%)</h4>
-        <table class="table table-bordered text-center align-middle">
-            <thead>
-                <tr>
-
-                        <th class="text-warning">-∞</th>
-                        <th class="text-danger">Maksymalnie Zły <span class="bi bi-emoji-frown"></span></th>
-                        <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                        <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                        <th class="text-success">Minimalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                        <th class="text-success">Maksymalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                        <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                        <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                        <th class="text-warning">Minimalnie Zły <span class="bi bi-emoji-neutral"></span></th>
-                        <th class="text-warning">+∞</th>
-
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-
-                        <td></td>
-                        <td class="text-danger">{{ data.max_bad_wiglotnosc }}</td>
-                        <td class="text-warning">{{ data.min_mid_wiglotnosc }}</td>
-                        <td class="text-warning">{{ data.max_mid_wiglotnosc }}</td>
-                        <td class="text-success">{{ data.min_good_wiglotnosc }}</td>
-                        <td class="text-success">{{ data.max_good_wiglotnosc }}</td>
-                        <td class="text-warning">{{ data.min_mid2_wiglotnosc }}</td>
-                        <td class="text-warning">{{ data.max_mid2_wiglotnosc }}</td>
-                        <td class="text-warning">{{ data.min_bad2_wiglotnosc }}</td>
-                        <td></td>
-
-                </tr>
-            </tbody>
         </table>
     </div>
 

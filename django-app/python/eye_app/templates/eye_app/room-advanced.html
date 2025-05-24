@@ -14,49 +14,176 @@
 
     <h1>Widok Zaawansowany</h1><br>
 
+    <!-- 
+
+    TODO: 
+
+    - nad wykresami wyświetlać "Obecnie: status" gdzie status też ma kolorek zakresu w którym jest, też służy jako jednostka
+    - pod wykresami wyświetlać "Min: wartość, czas" oraz "Max: wartość, czas"
+    - zaimplementować widoczność np {% if visibilities.co2 %} {% endif %}
+
+    -->
+
     <span>Przedział Czasowy:</span><br>
-    <select class="form-select w-auto">
-        <option>1 Godzina</option>
-        <option>6 Godzin</option>
-        <option>24 Godziny</option>
-        <option>7 Dni</option>
-        <option>1 Miesiąc</option>
-    </select>
-    <br><hr>
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-center mb-4">
+        <table>
+            <tr>
+                <td>
+                    <span>Od:</span>
+                </td>
+                <td>
+                    <input id="start-time" type="datetime-local" name="start" value="{{ start }}"
+                        class="form-control w-100">
+                </td>
+                <td>
+                    <span>Do:</span>
+                </td>
+                <td>
+                    <input id="end-time" type="datetime-local" name="end" value="{{ end }}" class="form-control w-100">
+                </td>
+                <td>
+                    <button type="submit" class="btn btn-light ms-2">Zastosuj</button>
+                </td>
+            </tr>
+            <tr>
+                <td></td>
+                <td>
+                    <button type="button" id="set-full-range" class="btn btn-outline-light w-100 text-start">Ustaw pełny zakres
+                        danych</button>
+                </td>
+                <td></td>
+                <td>
+                    <button type="button" id="set-now" class="btn btn-outline-light w-100 text-start">Ustaw "do" na teraz</button>
+                </td>
+            </tr>
+        </table>
+    </form>
+    <script>
+        const fullRange = {
+            start: "{{ full_range_start }}",
+            end: "{{ full_range_end }}"
+        };
 
-    {% if visibilities.temperature_ambient %}
-    <div class="bg-body-tertiary p-2 rounded mt-4 pb-3 me-3 border" style="display: inline-block">
-        <h5>Temperatura (otoczenie):</h5>
-        <span>Obecnie: </span><span class="text-success">status</span><br>
-        <span><small>Wykres:</small></span><br>
-        <div class="placeholder placeholder-wave bg-secondary rounded" style="width: 500px; height: 300px;"></div><br>
-        <span>Min: wartość, czas</span><br>
-        <span>Max: wartość, czas</span>
-    </div>
-    {% endif %}
+        document.getElementById("set-now").addEventListener("click", function () {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, "0");
 
-    {% if visibilities.co2 %}
-    <div class="bg-body-tertiary p-2 rounded mt-4 pb-3 me-3 border" style="display: inline-block">
-        <h5>CO₂:</h5>
-        <span>Obecnie: </span><span class="text-warning">status</span><br>
-        <span><small>Wykres:</small></span><br>
-        <div class="placeholder placeholder-wave bg-secondary rounded" style="width: 500px; height: 300px;"></div><br>
-        <span>Min: wartość, czas</span><br>
-        <span>Max: wartość, czas</span>
-    </div>
-    {% endif %}
+            const localISO = now.getFullYear() + "-" +
+                pad(now.getMonth() + 1) + "-" +
+                pad(now.getDate()) + "T" +
+                pad(now.getHours()) + ":" +
+                pad(now.getMinutes());
 
-    {% if visibilities.humidity %}
-    <div class="bg-body-tertiary p-2 rounded mt-4 pb-3 me-3 border" style="display: inline-block">
-        <h5>Wilgotność:</h5>
-        <span>Obecnie: </span><span class="text-danger">status</span><br>
-        <span><small>Wykres:</small></span><br>
-        <div class="placeholder placeholder-wave bg-secondary rounded" style="width: 500px; height: 300px;"></div><br>
-        <span>Min: wartość, czas</span><br>
-        <span>Max: wartość, czas</span>
-    </div>
-    {% endif %}
+            document.getElementById("end-time").value = localISO;
+        });
 
+        document.getElementById("set-full-range").addEventListener("click", function () {
+            document.getElementById("start-time").value = fullRange.start;
+            document.getElementById("end-time").value = fullRange.end;
+        });
+    </script>
+    <hr>
+
+    <!-- JSON: Chart Data & Parameter Labels -->
+    {{ chart_data|json_script:"chart-data" }}
+    {{ parameters|json_script:"parameter-labels" }}
+    <script>
+        const chartRange = {
+            start: "{{ start_iso }}",
+            end: "{{ end_iso }}"
+        };
+    </script>
+
+    <!-- Chart container -->
+    <div id="chart-area" class="mt-4"></div>
+
+    <!-- D3 & Chart rendering -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const chartData = JSON.parse(document.getElementById("chart-data").textContent);
+            const parameterLabels = JSON.parse(document.getElementById("parameter-labels").textContent);
+            const parseTime = d3.utcParse("%Y-%m-%d %H:%M:%S");
+
+            function getLabel(param) {
+                const p = parameterLabels.find(x => x.key === param);
+                return p ? p.label : param;
+            }
+
+            const chartRangeStart = parseTime(chartRange.start);
+            const chartRangeEnd = parseTime(chartRange.end);
+
+            Object.entries(chartData).forEach(([param, rawData]) => {
+                const container = d3.select("#chart-area")
+                    .append("div")
+                    .attr("class", "bg-body-tertiary p-2 rounded mt-4 pb-3 me-3 border")
+                    .style("display", "inline-block");
+
+                container.append("h5").text(getLabel(param) + ":");
+
+                const margin = { top: 10, right: 20, bottom: 30, left: 40 },
+                    width = 500 - margin.left - margin.right,
+                    height = 300 - margin.top - margin.bottom;
+
+                const svg = container.append("svg")
+                    .attr("width", width + margin.left + margin.right)
+                    .attr("height", height + margin.top + margin.bottom)
+                    .append("g")
+                    .attr("transform", `translate(${margin.left},${margin.top})`);
+
+                const data = rawData.map(d => ({
+                    x: parseTime(d.x),
+                    y: d.y
+                })).filter(d => d.x && d.y !== null);
+
+                const x = d3.scaleTime()
+                    .domain([chartRangeStart, chartRangeEnd])
+                    .range([0, width]);
+
+                const y = d3.scaleLinear()
+                    .domain(d3.extent(data, d => d.y) || [0, 1])
+                    .nice()
+                    .range([height, 0]);
+
+                const xAxis = d3.axisBottom(x).ticks(5);
+
+                const yAxis = d3.axisLeft(y).ticks(5);
+
+                svg.append("g")
+                    .attr("transform", `translate(0,${height})`)
+                    .call(xAxis)
+                    .selectAll("text")
+                    .style("fill", "#aaa");
+
+                svg.append("g")
+                    .call(yAxis)
+                    .selectAll("text")
+                    .style("fill", "#aaa");
+
+                if (data.length > 0) {
+                    const line = d3.line()
+                        .x(d => x(d.x))
+                        .y(d => y(d.y))
+                        .curve(d3.curveMonotoneX);
+
+                    svg.append("path")
+                        .datum(data)
+                        .attr("fill", "none")
+                        .attr("stroke", "#4fc3f7")
+                        .attr("stroke-width", 2)
+                        .attr("d", line);
+                } else {
+                    svg.append("text")
+                        .attr("x", width / 2)
+                        .attr("y", height / 2)
+                        .attr("text-anchor", "middle")
+                        .attr("fill", "#777")
+                        .text("Brak Danych");
+                }
+            });
+        });
+    </script>
+    
 </div>
 
 {% endblock %}

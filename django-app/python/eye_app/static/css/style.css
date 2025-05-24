@@ -28,3 +28,8 @@ body {
     resize: none;
     overflow: hidden;
 }
+
+.infinity-sign {
+    font-family: Consolas;
+    font-size: xx-large;
+}
