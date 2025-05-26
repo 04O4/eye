@@ -104,9 +104,8 @@ def room_actions(request, room_id):
 
 #chatgpt powiediał mi to dodać
 from django.shortcuts import render, get_object_or_404
-from django.utils.timezone import is_naive, make_aware, localtime, now
 from django.utils.dateparse import parse_datetime
-from datetime import timedelta, timezone
+from datetime import timedelta, datetime
 from django.db.models import Min, Max
 from .models import Room, Access, ParameterVisibility, Measurement
 from django.contrib.auth.decorators import login_required
@@ -126,74 +125,66 @@ def room_advanced(request, room_id):
         for pv in ParameterVisibility.objects.filter(room=room)
     }
 
-    # Get timestamp range for device
+    # Get timestamp range from DB
     timestamp_range = Measurement.objects.filter(dev_id=room.device_id).aggregate(
         earliest=Min("timestamp"),
         latest=Max("timestamp")
     )
-
     earliest = timestamp_range["earliest"]
     latest = timestamp_range["latest"]
 
-    # Localize earliest and latest for display (if they exist)
-    if earliest:
-        earliest_local = localtime(earliest)
-    else:
-        earliest_local = localtime(now())
+    # Fallback to now if no data
+    fallback_now = datetime.now()
+    earliest = earliest or fallback_now
+    latest = latest or fallback_now
 
-    if latest:
-        full_range_end_dt = localtime(latest) + timedelta(minutes=1)
-    else:
-        full_range_end_dt = localtime(now()) + timedelta(minutes=1)
-    
-    full_range_start_val = earliest_local.strftime('%Y-%m-%dT%H:%M')
-    full_range_end_val = full_range_end_dt.strftime('%Y-%m-%dT%H:%M')
+    # Calculate time span and padding
+    time_span = latest - earliest
+    padding = timedelta(seconds=time_span.total_seconds() * 0.02)
 
-    # Parse or calculate start and end time from GET params
+    # Apply ±2% padding
+    default_start = earliest
+    default_end = latest
+
+    # Use GET range if provided
     start_str = request.GET.get("start")
     end_str = request.GET.get("end")
 
-    if start_str:
-        start = parse_datetime(start_str)
-        if is_naive(start):
-            start = make_aware(start)
-        start = localtime(start)
+    if start_str and end_str:
+        # If GET range is present, apply ±2% padding
+        raw_start = parse_datetime(start_str)
+        raw_end = parse_datetime(end_str)
+        if raw_start and raw_end:
+            time_span = raw_end - raw_start
+            padding = timedelta(seconds=time_span.total_seconds() * 0.02)
+            start = raw_start
+            end = raw_end
+        else:
+            # Fallback to full range if parse failed
+            start = default_start
+            end = default_end
     else:
-        start = earliest or localtime(now())
+        # No GET range — use full padded range from DB
+        start = default_start
+        end = default_end
 
-    if end_str:
-        end = parse_datetime(end_str)
-        if is_naive(end):
-            end = make_aware(end)
-        end = localtime(end)
-    else:
-        end = latest or localtime(now())
-
-    # Convert start and end back to UTC for DB filtering
-    start_utc = start.astimezone(timezone.utc)
-    end_utc = end.astimezone(timezone.utc)
-
-    # Fetch data with UTC timestamps
+    # Fetch measurements in that range
     measurements = (
         Measurement.objects
-        .filter(dev_id=room.device_id, timestamp__range=(start_utc, end_utc))
+        .filter(dev_id=room.device_id, timestamp__range=(start, end))
         .order_by('timestamp')
         .select_related('sen22396', 'ens160', 'gy906', 'dht11')
     )
 
-    # Data formatter: timestamps localized before formatting
+    # Chart-friendly timestamp formatting
     def extract_series(ms, accessor):
         result = []
         for m in ms:
             try:
                 val = accessor(m)
                 if val is not None:
-                    ts = m.timestamp
-                    if is_naive(ts):
-                        ts = make_aware(ts)
-                    ts_local = localtime(ts)
                     result.append({
-                        "x": ts_local.strftime('%Y-%m-%d %H:%M:%S'),
+                        "x": m.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
                         "y": val
                     })
             except Exception:
@@ -226,14 +217,13 @@ def room_advanced(request, room_id):
         "user_access": access,
         "chart_data": chart_data,
         "parameters": parameters,
-        "start": start.strftime('%Y-%m-%dT%H:%M'),  # for <input type=datetime-local>
-        "end": end.strftime('%Y-%m-%dT%H:%M'),
-        "start_iso": start.strftime('%Y-%m-%d %H:%M:%S'),  # for D3 axis min
+        "start": start.strftime('%Y-%m-%dT%H:%M:%S'),
+        "end": end.strftime('%Y-%m-%dT%H:%M:%S'),
+        "start_iso": start.strftime('%Y-%m-%d %H:%M:%S'),
         "end_iso": end.strftime('%Y-%m-%d %H:%M:%S'),
-        "full_range_start": full_range_start_val,
-        "full_range_end": full_range_end_val,
+        "full_range_start": default_start.strftime('%Y-%m-%dT%H:%M:%S'),
+        "full_range_end": default_end.strftime('%Y-%m-%dT%H:%M:%S'),
     })
-
 
 @login_required
 def room_details(request, room_id):
