@@ -2,90 +2,104 @@
 
 {% block main %}
 
-<div class="container rounded bg-body-secondary pb-4 pt-4 w-75">
+<style>
+.room-card {
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.table td, .table th {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+</style>
 
+<div class="container rounded bg-body-secondary pb-4 pt-4 w-75">
     <h1>Witamy w EYE</h1>
-<hr>
+    <hr>
+
     {% if user.is_staff %}
     <div class="d-flex gap-2 mb-3">
-
         <button type="button" class="btn btn-light" data-bs-toggle="modal" data-bs-target="#addRoom">
             <span class="bi bi-plus-square"></span> Dodaj Nowe Pomieszczenie
         </button>
     </div>
-    {% endif %}
+
     <div class="modal fade" id="addRoom">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
-
                 <div class="modal-header">
                     <h4 class="modal-title">Dodanie Pomieszczenia</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-
-                <div class="modal-body">
-                    WIP
-                </div>
-
+                <div class="modal-body">WIP</div>
                 <div class="modal-footer">
-                        <form method="post">
-                            {% csrf_token %}
-                            {{ form.as_p }}
-                            <button type="submit" class="btn btn-light" data-bs-dismiss="modal"><span class="bi bi-plus-square"></span> Dodaj</button>
-<!--                            <button type="submit">Utwórz</button>-->
-                        </form>
-<!--                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span class="bi bi-plus-square"></span> Dodaj</button>-->
-<!--                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span class="bi bi-x-square"></span> Anuluj</button>-->
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit" class="btn btn-light" data-bs-dismiss="modal">
+                            <span class="bi bi-plus-square"></span> Dodaj
+                        </button>
+                    </form>
                 </div>
-
             </div>
         </div>
     </div>
-
-    <!--menu filtrowania pokojów, todo: dodać funkcjonalność filtrowania-->
-    <span class="bi bi-funnel ps-3"></span>
-    <span>Filtruj:</span>
-    <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-        <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" checked>
-        <label class="btn btn-outline-light" for="btnradio1">Wszystkie</label>
-
-        <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off">
-        <label class="btn btn-outline-light" for="btnradio2">Online</label>
-
-        <input type="radio" class="btn-check" name="btnradio" id="btnradio3" autocomplete="off">
-        <label class="btn btn-outline-light" for="btnradio3">Offline</label>
-    </div>
+    {% endif %}
 
     <p class="pt-4 pb-0">Dostępne Pomieszczenia (Alfabetycznie):</p>
 
-    <!--div zawierający pokoje-->
     <div class="container-fluid bg-body-tertiary border rounded px-4 py-2 mx-0">
         <div class="row">
-
-                    {% for room in rooms %}
+            {% for room in rooms %}
             <div class="col-3 py-3">
-                <div class="card card-body bg-body-tertiary">
+                <div class="card card-body bg-body-tertiary room-card">
                     <table class="table">
                         <tr>
                             <td class="bg-body-tertiary">
-                                <h2>{{ room.room_number }}</h2>
-                                <h4 class="bi bi-emoji-smile"></h4>
-                            </td>
-                            <td class="bg-body-tertiary">
-                                <div class="btn-group-vertical float-end" role="group">
-                                    <a type="button" class="btn btn-outline-light"
+                                <h2 class="d-flex align-items-center justify-content-between">
+                                    <span>
+                                        {{ room.room_number }}
+                                        <span class="ms-2 {{ room.overall_quality.1 }} fs-5">
+                                            {{ room.overall_quality.0 }}
+                                            <i class="bi {{ room.overall_quality.2 }}"></i>
+                                        </span>
+                                    </span>
+                                    <a type="button" class="btn btn-outline-light btn-sm"
                                        href="{% url 'room_overall' room.id %}">Wejdź</a>
-                                    <a type="button" class="btn btn-outline-light"
-                                        href="{% url 'room_edit' room.id %}">Edytuj</a>
-                                </div>
+                                </h2>
                             </td>
                         </tr>
+                        <tr>
+                        </tr>
                     </table>
-                    <ul class="list-group">
-                        <li class="list-group-item bg-body-tertiary">Powietrze: dobry</li>
-                        <li class="list-group-item bg-body-tertiary">Temperatura: dobry</li>
-                        <li class="list-group-item bg-body-tertiary">Wilgotność: dobry</li>
-                    </ul>
+
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Nazwa</th>
+                                <th>Stan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for q in room.quality_display %}
+                            <tr>
+                                <td>{{ q.label }}</td>
+                                <td class="{{ q.color }}">
+                                    {{ q.text }} <i class="bi {{ q.icon }}"></i>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
                 </div>
             </div>
             {% endfor %}

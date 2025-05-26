@@ -1,9 +1,30 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
-from .models import  Access, Room
+from .models import  Access, Room, RoomActions, RoomQualities, SensorDevice
 
 User = get_user_model()
+
+class DeviceAssignForm(forms.Form):
+    device = forms.ModelChoiceField(
+        queryset=SensorDevice.objects.all(),
+        label="Wybierz urządzenie",
+        widget=forms.Select(attrs={"class": "form-select"})
+    )
+
+class RoomQualitiesForm(forms.ModelForm):
+    class Meta:
+        model = RoomQualities
+        exclude = ['room']
+        widgets = {
+            field.name: forms.NumberInput(attrs={"class": "form-control", "step": "any"})
+            for field in RoomQualities._meta.fields if field.name != 'room'
+        }
+
+class RoomActionForm(forms.ModelForm):
+    class Meta:
+        model = RoomActions
+        fields = ['type', 'min', 'max', 'url', 'port']
 
 class AccessForm(forms.ModelForm):
     class Meta:

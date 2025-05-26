@@ -6,18 +6,21 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import logout
 from django.views import View
 from django.shortcuts import render, get_object_or_404, redirect
-from datetime import datetime
+from datetime import datetime, timedelta
 from django.utils import timezone
 from time import strftime, localtime
 import eye_app.models
-from .models import Room, SensorDevice, Measurement, ens160, gy906, sen22396, ParameterRange, ParameterVisibility, Access, RoomQualities
+from .models import Room, SensorDevice, Measurement, ens160, gy906, sen22396, ParameterVisibility, Access, RoomQualities, RoomActions
 from django.http import HttpResponse
-from .forms import AccessForm, AddAccessForm, RoomForm
+from .forms import AccessForm, AddAccessForm, RoomForm, RoomActionForm, RoomQualitiesForm, DeviceAssignForm
 from django.http import JsonResponse
 from Crypto.Cipher import AES
 import time
 import json
 import pytz
+from django.db.models import Min, Max
+from django.utils.dateparse import parse_datetime
+
 # - - permissions
 
 hex_key = "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd"
@@ -57,28 +60,142 @@ def check_view_edit_permission(request, room_id):
 def main(request):
     rooms = Room.objects.all()
     _rooms = []
+
     if request.user.is_staff:
         form = RoomForm()
     else:
         form = None
+
     for room in rooms:
-        if request.user.is_staff:
-            _rooms.append(room)
-        else:
+        if not request.user.is_staff:
             try:
                 user_access = Access.objects.get(room=room, user=request.user)
-                if user_access.has_read_access:
-                    _rooms.append(room)
+                if not user_access.has_read_access:
+                    continue
             except Access.DoesNotExist:
-                user_access = None
-    if request.user.is_staff:
-        if request.method == 'POST':
-            form = RoomForm(request.POST)
-            if form.is_valid():
-                form.save()
-                return redirect('/')
+                continue
 
-    return render(request, 'eye_app/main.html', {'rooms': _rooms, 'form': form})
+        measurement = (
+            Measurement.objects.filter(dev_id=room.device_id)
+            .order_by('-timestamp')
+            .select_related('ens160', 'gy906', 'sen22396')
+            .first()
+        )
+
+        values = {}
+        if measurement:
+            if measurement.sen22396:
+                values['temperature_ambient'] = measurement.sen22396.temperature
+                values['humidity'] = measurement.sen22396.humidity
+                values['co2'] = measurement.sen22396.co2
+            if measurement.gy906:
+                values['temperature_close'] = measurement.gy906.temperature
+            if measurement.ens160:
+                values['tvoc'] = measurement.ens160.tvoc
+                values['eco2'] = measurement.ens160.eco2
+                values['aqi'] = measurement.ens160.aqi
+
+        try:
+            rq = RoomQualities.objects.get(room=room)
+        except RoomQualities.DoesNotExist:
+            rq = None
+
+        qualities = {}
+        if rq:
+            qualities["temperature_ambient"] = get_long_quality(values.get("temperature_ambient"), {
+                "max_bad": rq.max_bad_temp_otocz,
+                "max_mid": rq.max_mid_temp_otocz,
+                "max_good": rq.max_good_temp_otocz,
+                "max_mid2": rq.max_mid2_temp_otocz,
+                "min_bad2": rq.min_bad2_temp_otocz,
+            })
+            qualities["temperature_close"] = get_long_quality(values.get("temperature_close"), {
+                "max_bad": rq.max_bad_temp_zbliz,
+                "max_mid": rq.max_mid_temp_zbliz,
+                "max_good": rq.max_good_temp_zbliz,
+                "max_mid2": rq.max_mid2_temp_zbliz,
+                "min_bad2": rq.min_bad2_temp_zbliz,
+            })
+            qualities["humidity"] = get_long_quality(values.get("humidity"), {
+                "max_bad": rq.max_bad_wiglotnosc,
+                "max_mid": rq.max_mid_wiglotnosc,
+                "max_good": rq.max_good_wiglotnosc,
+                "max_mid2": rq.max_mid2_wiglotnosc,
+                "min_bad2": rq.min_bad2_wiglotnosc,
+            })
+            qualities["co2"] = get_short_quality(values.get("co2"), {
+                "max_good": rq.max_good_co2,
+                "min_mid": rq.min_mid_co2,
+                "max_mid": rq.max_mid_co2,
+                "min_bad": rq.min_bad_co2,
+            })
+            qualities["tvoc"] = get_short_quality(values.get("tvoc"), {
+                "max_good": rq.max_good_tvoc,
+                "min_mid": rq.min_mid_tvoc,
+                "max_mid": rq.max_mid_tvoc,
+                "min_bad": rq.min_bad_tvoc,
+            })
+            qualities["eco2"] = get_short_quality(values.get("eco2"), {
+                "max_good": rq.max_good_eco2,
+                "min_mid": rq.min_mid_eco2,
+                "max_mid": rq.max_mid_eco2,
+                "min_bad": rq.min_bad_eco2,
+            })
+            qualities["aqi"] = get_short_quality(values.get("aqi"), {
+                "max_good": rq.max_good_aqi,
+                "min_mid": rq.min_mid_aqi,
+                "max_mid": rq.max_mid_aqi,
+                "min_bad": rq.min_bad_aqi,
+            })
+
+        quality_display = []
+        score = 0
+
+        for key, label, unit in [
+            ("temperature_ambient", "Temp. otoczenia", "°C"),
+            ("temperature_close", "Temp. zbliżeniowa", "°C"),
+            ("humidity", "Wilgotność", "%"),
+            ("co2", "CO₂", "ppm"),
+            ("tvoc", "TVOC", "ppb"),
+            ("eco2", "eCO₂", "ppm"),
+            ("aqi", "AQI", "")
+        ]:
+            q = qualities.get(key)
+            if q:
+                quality_display.append({
+                    "label": label,
+                    "text": q[0],
+                    "color": q[1],
+                    "icon": q[2]
+                })
+                match q[0]:
+                    case "Dobry":
+                        score += 3
+                    case "Średni":
+                        score += 2
+                    case "Zły":
+                        score += 1
+
+        if score >= 12:
+            room.overall_quality = ("Dobry", "text-success", "bi-emoji-smile")
+        elif score >= 8:
+            room.overall_quality = ("Średni", "text-warning", "bi-emoji-neutral")
+        else:
+            room.overall_quality = ("Zły", "text-danger", "bi-emoji-frown")
+
+        room.quality_display = quality_display
+        _rooms.append(room)
+
+    if request.user.is_staff and request.method == 'POST':
+        form = RoomForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('/')
+
+    return render(request, 'eye_app/main.html', {
+        'rooms': _rooms,
+        'form': form,
+    })
 
 @login_required
 def create_room(request):
@@ -93,22 +210,66 @@ def account_profile(request):
 @login_required
 def room_actions(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
+    permission_result = check_view_edit_permission(request, room_id)
+    if permission_result is not True:
+        return permission_result
+
+    actions = RoomActions.objects.filter(room=room)
+    form = RoomActionForm()
+
+    if request.method == "POST":
+        form = RoomActionForm(request.POST)
+        if form.is_valid():
+            new_action = form.save(commit=False)
+            new_action.room = room
+            new_action.save()
+            return redirect('room_actions', room_id=room.id)
+
     try:
         user_access = Access.objects.get(room=room, user=request.user)
     except Access.DoesNotExist:
         user_access = None
+
+    return render(request, 'eye_app/room-actions.html', {
+        'room': room,
+        'actions': actions,
+        'form': form,
+        'user_access': user_access,
+    })
+
+@login_required
+def delete_action(request, room_id, action_id):
+    room = get_object_or_404(Room, pk=room_id)
     permission_result = check_view_edit_permission(request, room_id)
     if permission_result is not True:
         return permission_result
-    return render(request, 'eye_app/room-actions.html', {'room': room, 'user_access': user_access})
 
-#chatgpt powiediał mi to dodać
-from django.shortcuts import render, get_object_or_404
-from django.utils.dateparse import parse_datetime
-from datetime import timedelta, datetime
-from django.db.models import Min, Max
-from .models import Room, Access, ParameterVisibility, Measurement
-from django.contrib.auth.decorators import login_required
+    action = get_object_or_404(RoomActions, id=action_id, room=room)
+    action.delete()
+    return redirect('room_actions', room_id=room.id)
+
+@login_required
+def edit_action(request, room_id, action_id):
+    room = get_object_or_404(Room, pk=room_id)
+    action = get_object_or_404(RoomActions, id=action_id, room=room)
+
+    permission_result = check_view_edit_permission(request, room_id)
+    if permission_result is not True:
+        return permission_result
+
+    if request.method == "POST":
+        form = RoomActionForm(request.POST, instance=action)
+        if form.is_valid():
+            form.save()
+            return redirect('room_actions', room_id=room.id)
+    else:
+        form = RoomActionForm(instance=action)
+
+    return render(request, 'eye_app/edit-action.html', {
+        'room': room,
+        'form': form,
+        'action': action
+    })
 
 @login_required
 def room_advanced(request, room_id):
@@ -240,27 +401,26 @@ def room_details(request, room_id):
 @login_required
 def room_device(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
-    try:
-        user_access = Access.objects.get(room=room, user=request.user)
-    except Access.DoesNotExist:
-        user_access = None
     permission_result = check_view_edit_permission(request, room_id)
     if permission_result is not True:
         return permission_result
-    devices = SensorDevice.objects.all()
-    selected_device_id = request.POST.get('device_id') or room.device_id_id
-    selected_device = SensorDevice.objects.filter(id=selected_device_id).first()
 
-    if request.method == 'POST' and selected_device:
-        room.device_id = selected_device
-        room.save()
-        return redirect('room_device', room_id=room.id)
+    user_access = Access.objects.filter(room=room, user=request.user).first()
 
-    return render(request, 'eye_app/room-device.html', {
-        'room': room,
-        'devices': devices,
-        'selected_device': selected_device,
-        'user_access': user_access
+    if request.method == "POST":
+        form = DeviceAssignForm(request.POST)
+        if form.is_valid():
+            selected_device = form.cleaned_data["device"]
+            room.device_id = selected_device
+            room.save()
+            return redirect("room_device", room_id=room.id)
+    else:
+        form = DeviceAssignForm(initial={"device": room.device_id})
+
+    return render(request, "eye_app/room-device.html", {
+        "room": room,
+        "form": form,
+        "user_access": user_access
     })
 
 @login_required
@@ -342,24 +502,27 @@ def room_manage_access(request, room_id):
 @login_required
 def room_names(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
-
-
-    try:
-        user_access = Access.objects.get(room=room, user=request.user)
-    except Access.DoesNotExist:
-        user_access = None
-
     permission_result = check_view_edit_permission(request, room_id)
-    if not request.user.is_staff:
-        if permission_result is not True:
-            return permission_result
+    if permission_result is not True:
+        return permission_result
 
-    qualities = RoomQualities.objects.filter(room=room).first()
-    data = {f.name: getattr(qualities, f.name) for f in RoomQualities._meta.fields if f.name not in ['id', 'room']} if qualities else {}
+    # Pobierz lub stwórz rekord RoomQualities
+    rq, _ = RoomQualities.objects.get_or_create(room=room)
+
+    # Obsługa formularza
+    if request.method == 'POST':
+        form = RoomQualitiesForm(request.POST, instance=rq)
+        if form.is_valid():
+            form.save()
+            return redirect('room_names', room_id=room.id)
+    else:
+        form = RoomQualitiesForm(instance=rq)
+
+    user_access = Access.objects.filter(room=room, user=request.user).first()
 
     return render(request, 'eye_app/room-names.html', {
         'room': room,
-        'data': data,
+        'form': form,
         'user_access': user_access
     })
 
@@ -431,7 +594,7 @@ def room_overall(request, room_id):
             values['eco2'] = measurement.ens160.eco2
             values['aqi'] = measurement.ens160.aqi
 
-    rq = RoomQualities.objects.get(room=room)
+    rq, _ = RoomQualities.objects.get_or_create(room=room)
 
     qualities = {}
     qualities["temperature_ambient"] = get_long_quality(values.get("temperature_ambient"), {

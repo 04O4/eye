@@ -10,159 +10,182 @@
         </div>
     </div>
 
-    <h1>Ustawienia Pojęć</h1>
-    <hr><br>
+    <h1>Edycja Pojęć Jakościowych</h1>
+    <hr>
 
+    <form method="post">
+        {% csrf_token %}
 
-    <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-3 border">
-        <h4>Temperatura Otoczenia (°C)</h4>
-        <table class="table table-bordered text-center align-middle">
-            <tr>
-                <td class="text-danger infinity-sign px-2" rowspan="2">-∞</td>
-                <th class="text-danger">Maksymalnie Zły <span class="bi bi-emoji-frown"></span></th>
-                <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                <th class="text-success">Minimalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                <th class="text-success">Maksymalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                <th class="text-danger">Minimalnie Zły <span class="bi bi-emoji-frown"></span></th>
-                <td class="text-danger infinity-sign px-2" rowspan="2">+∞</td>
-            </tr>
-            <tr>
-                <td class="text-danger">{{ data.max_bad_temp_otocz }}</td>
-                <td class="text-warning">{{ data.min_mid_temp_otocz }}</td>
-                <td class="text-warning">{{ data.max_mid_temp_otocz }}</td>
-                <td class="text-success">{{ data.min_good_temp_otocz }}</td>
-                <td class="text-success">{{ data.max_good_temp_otocz }}</td>
-                <td class="text-warning">{{ data.min_mid2_temp_otocz }}</td>
-                <td class="text-warning">{{ data.max_mid2_temp_otocz }}</td>
-                <td class="text-danger">{{ data.min_bad2_temp_otocz }}</td>
-            </tr>
-        </table>
-    </div>
-
-    <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
-        <h4>Temperatura Zbliżeniowa (°C)</h4>
-        <table class="table table-bordered text-center align-middle">
-            <tr>
-                <td class="text-danger infinity-sign px-2" rowspan="2">-∞</td>
-                <th class="text-danger">Maksymalnie Zły <span class="bi bi-emoji-frown"></span></th>
-                <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                <th class="text-success">Minimalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                <th class="text-success">Maksymalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                <th class="text-danger">Minimalnie Zły <span class="bi bi-emoji-frown"></span></th>
-                <td class="text-danger infinity-sign px-2" rowspan="2">+∞</td>
-            </tr>
-            <tr>
-                <td class="text-danger">{{ data.max_bad_temp_zbliz }}</td>
-                <td class="text-warning">{{ data.min_mid_temp_zbliz }}</td>
-                <td class="text-warning">{{ data.max_mid_temp_zbliz }}</td>
-                <td class="text-success">{{ data.min_good_temp_zbliz }}</td>
-                <td class="text-success">{{ data.max_good_temp_zbliz }}</td>
-                <td class="text-warning">{{ data.min_mid2_temp_zbliz }}</td>
-                <td class="text-warning">{{ data.max_mid2_temp_zbliz }}</td>
-                <td class="text-danger">{{ data.min_bad2_temp_zbliz }}</td>
-            </tr>
-        </table>
-    </div>
-
-    <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
-        <h4>Wilgotność (%)</h4>
-        <table class="table table-bordered text-center align-middle">
+        <!-- Temperatura otoczenia -->
+        <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-3 border">
+            <h4>Temperatura Otoczenia (°C)</h4>
+            <table class="table table-bordered text-center align-middle">
                 <tr>
                     <td class="text-danger infinity-sign px-2" rowspan="2">-∞</td>
-                    <th class="text-danger">Maksymalnie Zły <span class="bi bi-emoji-frown"></span></th>
-                    <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-success">Minimalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                    <th class="text-success">Maksymalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                    <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-danger">Minimalnie Zły <span class="bi bi-emoji-frown"></span></th>
+                    <th class="text-danger">Maks. Zły</th>
+                    <th class="text-warning">Min. Średni</th>
+                    <th class="text-warning">Maks. Średni</th>
+                    <th class="text-success">Min. Dobry</th>
+                    <th class="text-success">Maks. Dobry</th>
+                    <th class="text-warning">Min. Średni2</th>
+                    <th class="text-warning">Maks. Średni2</th>
+                    <th class="text-danger">Min. Zły2</th>
                     <td class="text-danger infinity-sign px-2" rowspan="2">+∞</td>
                 </tr>
                 <tr>
-                    <td class="text-danger">{{ data.max_bad_wiglotnosc }}</td>
-                    <td class="text-warning">{{ data.min_mid_wiglotnosc }}</td>
-                    <td class="text-warning">{{ data.max_mid_wiglotnosc }}</td>
-                    <td class="text-success">{{ data.min_good_wiglotnosc }}</td>
-                    <td class="text-success">{{ data.max_good_wiglotnosc }}</td>
-                    <td class="text-warning">{{ data.min_mid2_wiglotnosc }}</td>
-                    <td class="text-warning">{{ data.max_mid2_wiglotnosc }}</td>
-                    <td class="text-danger">{{ data.min_bad2_wiglotnosc }}</td>
+                    <td>{{ form.max_bad_temp_otocz }}</td>
+                    <td>{{ form.min_mid_temp_otocz }}</td>
+                    <td>{{ form.max_mid_temp_otocz }}</td>
+                    <td>{{ form.min_good_temp_otocz }}</td>
+                    <td>{{ form.max_good_temp_otocz }}</td>
+                    <td>{{ form.min_mid2_temp_otocz }}</td>
+                    <td>{{ form.max_mid2_temp_otocz }}</td>
+                    <td>{{ form.min_bad2_temp_otocz }}</td>
                 </tr>
-        </table>
-    </div>
+            </table>
+        </div>
 
-    <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
-        <h4>CO₂ (ppm)</h4>
-        <table class="table table-bordered text-center align-middle">
-            <thead>
+        <!-- Temperatura zbliżeniowa -->
+        <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
+            <h4>Temperatura Zbliżeniowa (°C)</h4>
+            <table class="table table-bordered text-center align-middle">
                 <tr>
-                    <th class="text-success">Maksymalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                    <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-danger">Minimalnie Zły <span class="bi bi-emoji-frown"></span></th>
+                    <td class="text-danger infinity-sign px-2" rowspan="2">-∞</td>
+                    <th class="text-danger">Maks. Zły</th>
+                    <th class="text-warning">Min. Średni</th>
+                    <th class="text-warning">Maks. Średni</th>
+                    <th class="text-success">Min. Dobry</th>
+                    <th class="text-success">Maks. Dobry</th>
+                    <th class="text-warning">Min. Średni2</th>
+                    <th class="text-warning">Maks. Średni2</th>
+                    <th class="text-danger">Min. Zły2</th>
+                    <td class="text-danger infinity-sign px-2" rowspan="2">+∞</td>
                 </tr>
-            </thead>
-            <tbody>
                 <tr>
-                    <td class="text-success">{{ data.max_good_co2 }}</td>
-                    <td class="text-warning">{{ data.min_mid_co2 }}</td>
-                    <td class="text-warning">{{ data.max_mid_co2 }}</td>
-                    <td class="text-danger">{{ data.min_bad_co2 }}</td>
+                    <td>{{ form.max_bad_temp_zbliz }}</td>
+                    <td>{{ form.min_mid_temp_zbliz }}</td>
+                    <td>{{ form.max_mid_temp_zbliz }}</td>
+                    <td>{{ form.min_good_temp_zbliz }}</td>
+                    <td>{{ form.max_good_temp_zbliz }}</td>
+                    <td>{{ form.min_mid2_temp_zbliz }}</td>
+                    <td>{{ form.max_mid2_temp_zbliz }}</td>
+                    <td>{{ form.min_bad2_temp_zbliz }}</td>
                 </tr>
-            </tbody>
-        </table>
-    </div>
+            </table>
+        </div>
 
-    <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
-        <h4>eCO₂ (ppm)</h4>
-        <table class="table table-bordered text-center align-middle">
-            <thead>
+        <!-- Wilgotność -->
+        <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
+            <h4>Wilgotność (%)</h4>
+            <table class="table table-bordered text-center align-middle">
                 <tr>
-                    <th class="text-success">Maksymalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                    <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-danger">Minimalnie Zły <span class="bi bi-emoji-frown"></span></th>
+                    <td class="text-danger infinity-sign px-2" rowspan="2">-∞</td>
+                    <th class="text-danger">Maks. Zły</th>
+                    <th class="text-warning">Min. Średni</th>
+                    <th class="text-warning">Maks. Średni</th>
+                    <th class="text-success">Min. Dobry</th>
+                    <th class="text-success">Maks. Dobry</th>
+                    <th class="text-warning">Min. Średni2</th>
+                    <th class="text-warning">Maks. Średni2</th>
+                    <th class="text-danger">Min. Zły2</th>
+                    <td class="text-danger infinity-sign px-2" rowspan="2">+∞</td>
                 </tr>
-            </thead>
-            <tbody>
                 <tr>
-                    <td class="text-success">{{ data.max_good_eco2 }}</td>
-                    <td class="text-warning">{{ data.min_mid_eco2 }}</td>
-                    <td class="text-warning">{{ data.max_mid_eco2 }}</td>
-                    <td class="text-danger">{{ data.min_bad_eco2 }}</td>
+                    <td>{{ form.max_bad_wiglotnosc }}</td>
+                    <td>{{ form.min_mid_wiglotnosc }}</td>
+                    <td>{{ form.max_mid_wiglotnosc }}</td>
+                    <td>{{ form.min_good_wiglotnosc }}</td>
+                    <td>{{ form.max_good_wiglotnosc }}</td>
+                    <td>{{ form.min_mid2_wiglotnosc }}</td>
+                    <td>{{ form.max_mid2_wiglotnosc }}</td>
+                    <td>{{ form.min_bad2_wiglotnosc }}</td>
                 </tr>
-            </tbody>
-        </table>
-    </div>
+            </table>
+        </div>
 
-    <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
-        <h4>Jakość Powietrza (AQI)</h4>
-        <table class="table table-bordered text-center align-middle">
-            <thead>
+        <!-- CO2 -->
+        <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
+            <h4>CO₂ (ppm)</h4>
+            <table class="table table-bordered text-center align-middle">
                 <tr>
-                    <th class="text-success">Maksymalnie Dobry <span class="bi bi-emoji-smile"></span></th>
-                    <th class="text-warning">Minimalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-warning">Maksymalnie Średni <span class="bi bi-emoji-neutral"></span></th>
-                    <th class="text-danger">Minimalnie Zły <span class="bi bi-emoji-frown"></span></th>
+                    <th>Maks. Dobry</th>
+                    <th>Min. Średni</th>
+                    <th>Maks. Średni</th>
+                    <th>Min. Zły</th>
                 </tr>
-            </thead>
-            <tbody>
                 <tr>
-                    <td class="text-success">{{ data.max_good_aqi }}</td>
-                    <td class="text-warning">{{ data.min_mid_aqi }}</td>
-                    <td class="text-warning">{{ data.max_mid_aqi }}</td>
-                    <td class="text-danger">{{ data.min_bad_aqi }}</td>
+                    <td>{{ form.max_good_co2 }}</td>
+                    <td>{{ form.min_mid_co2 }}</td>
+                    <td>{{ form.max_mid_co2 }}</td>
+                    <td>{{ form.min_bad_co2 }}</td>
                 </tr>
-            </tbody>
-        </table>
-    </div>
+            </table>
+        </div>
+
+        <!-- TVOC -->
+        <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
+            <h4>TVOC (ppb)</h4>
+            <table class="table table-bordered text-center align-middle">
+                <tr>
+                    <th>Maks. Dobry</th>
+                    <th>Min. Średni</th>
+                    <th>Maks. Średni</th>
+                    <th>Min. Zły</th>
+                </tr>
+                <tr>
+                    <td>{{ form.max_good_tvoc }}</td>
+                    <td>{{ form.min_mid_tvoc }}</td>
+                    <td>{{ form.max_mid_tvoc }}</td>
+                    <td>{{ form.min_bad_tvoc }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- eCO2 -->
+        <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
+            <h4>eCO₂ (ppm)</h4>
+            <table class="table table-bordered text-center align-middle">
+                <tr>
+                    <th>Maks. Dobry</th>
+                    <th>Min. Średni</th>
+                    <th>Maks. Średni</th>
+                    <th>Min. Zły</th>
+                </tr>
+                <tr>
+                    <td>{{ form.max_good_eco2 }}</td>
+                    <td>{{ form.min_mid_eco2 }}</td>
+                    <td>{{ form.max_mid_eco2 }}</td>
+                    <td>{{ form.min_bad_eco2 }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- AQI -->
+        <div class="rounded-table-container bg-body-tertiary p-2 rounded mt-4 border">
+            <h4>Jakość Powietrza (AQI)</h4>
+            <table class="table table-bordered text-center align-middle">
+                <tr>
+                    <th>Maks. Dobry</th>
+                    <th>Min. Średni</th>
+                    <th>Maks. Średni</th>
+                    <th>Min. Zły</th>
+                </tr>
+                <tr>
+                    <td>{{ form.max_good_aqi }}</td>
+                    <td>{{ form.min_mid_aqi }}</td>
+                    <td>{{ form.max_mid_aqi }}</td>
+                    <td>{{ form.min_bad_aqi }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- przycisk zapisu -->
+        <div class="text-end mt-4">
+            <button type="submit" class="btn btn-success">
+                <span class="bi bi-check2-square"></span> Zapisz zmiany
+            </button>
+        </div>
+    </form>
 
 </div>
 

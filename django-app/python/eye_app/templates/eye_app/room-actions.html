@@ -6,89 +6,46 @@
 
     <div class="position-absolute top-0 end-0 bg-body-secondary p-4 rounded z-1 text-end">
         <div class="px-4 pt-3 pb-2 bg-body-tertiary rounded border">
-            <h1>C122</h1>
+            <h1>{{ room.room_number }}</h1>
         </div>
     </div>
 
     <h1>Ustawienia Akcji</h1><br>
 
-    <!--przycisk dodania pokoju, todo: dodać modal/funkcję dodawania pokoju-->
-    <button type="button" class="btn btn-light" data-bs-toggle="modal" data-bs-target="#addAction"><span
-            class="bi bi-plus-square"></span> Dodaj Nową Akcję</button>
+    <!-- przycisk dodawania -->
+    <button type="button" class="btn btn-light" data-bs-toggle="modal" data-bs-target="#addAction">
+        <span class="bi bi-plus-square"></span> Dodaj Nową Akcję
+    </button>
 
-    <!-- modal -->
+    <!-- modal dodawania -->
     <div class="modal fade" id="addAction">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
-
                 <div class="modal-header">
                     <h4 class="modal-title">Dodanie Nowej Akcji</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
-                <div class="modal-body">
-                    <div class="rounded-table-container p-2 pb-0 rounded mt-2 w-100">
-                        <table class="table align-middle table-borderless">
-                            <tr>
-                                <td colspan="2">
-                                    <select class="form-select">
-                                        <option hidden selected>Typ Pomiaru</option>
-                                        <option>Temperatura</option>
-                                        <option>Wilgotność</option>
-                                        <option>CO2</option>
-                                    </select>
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control" placeholder="Min">
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control" placeholder="Max">
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <input type="text" class="form-control" placeholder="IP">
-                                </td>
-                                <td>
-                                    <input type="text" class="form-control" placeholder="Port">
-                                </td>
-                                <td colspan="2">
-                                    <input type="text" class="form-control" placeholder="URL">
-                                </td>
-                            </tr>
-                            <tr>
-                                <td colspan="2">
-                                    <select class="form-select">
-                                        <option hidden selected>PUT/POST</option>
-                                        <option>PUT</option>
-                                        <option>POST</option>
-                                    </select>
-                                </td>
-                                <td colspan="2">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" value="" id="checkDefault">
-                                        <label class="form-check-label" for="checkDefault">SendBody?</label>
-                                    </div>
-                                </td>
-                            </tr>
-                        </table>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        {{ form.as_p }}
                     </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span
-                            class="bi bi-plus-square"></span> Dodaj</button>
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><span
-                            class="bi bi-x-square"></span> Anuluj</button>
-                </div>
-
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-light">
+                            <span class="bi bi-plus-square"></span> Dodaj
+                        </button>
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                            <span class="bi bi-x-square"></span> Anuluj
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
     <hr>
 
-    <!--todo: dynamicznie w db-->
     <h3>Istniejące Akcje</h3>
 
     <div class="rounded-table-container bg-body-tertiary p-2 pb-0 rounded mt-2 border">
@@ -97,42 +54,32 @@
                 <tr>
                     <th>ID</th>
                     <th>Typ Pomiaru</th>
-                    <th>Min-Max</th>
-                    <th>IP</th>
-                    <th>Port</th>
+                    <th>Min - Max</th>
                     <th>URL</th>
+                    <th>Port</th>
                     <th>Akcja</th>
                 </tr>
             </thead>
             <tbody class="table-group-divider">
+                {% for action in actions %}
                 <tr>
-                    <td>0</td>
-                    <td>Temperatura </td>
-                    <td>10 - 30</td>
-                    <td>10.1.10.11</td>
-                    <td>4888</td>
-                    <td>-</td>
+                    <td>{{ action.id }}</td>
+                    <td>{{ action.type }}</td>
+                    <td>{{ action.min }} - {{ action.max }}</td>
+                    <td>{{ action.url }}</td>
+                    <td>{{ action.port }}</td>
                     <td>
                         <div class="btn-group btn-group-sm" role="group">
-                            <a type="button" class="btn btn-primary">Edit</a>
-                            <a type="button" class="btn btn-danger">Delete</a>
+                            <a href="{% url 'edit_action' room.id action.id %}" class="btn btn-primary">Edytuj</a>
+                            <a href="{% url 'delete_action' room.id action.id %}" class="btn btn-danger">Usuń</a>
                         </div>
                     </td>
                 </tr>
+                {% empty %}
                 <tr>
-                    <td>1</td>
-                    <td>CO2</td>
-                    <td>400 - 800</td>
-                    <td>10.1.10.12</td>
-                    <td>4888</td>
-                    <td>-</td>
-                    <td>
-                        <div class="btn-group btn-group-sm" role="group">
-                            <a type="button" class="btn btn-primary">Edit</a>
-                            <a type="button" class="btn btn-danger">Delete</a>
-                        </div>
-                    </td>
+                    <td colspan="6" class="text-center">Brak zdefiniowanych akcji dla tego pomieszczenia.</td>
                 </tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>

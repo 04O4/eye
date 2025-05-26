@@ -32,5 +32,6 @@ urlpatterns = [
     path('api/post_encrypted', views.api_post_encrypted, name='api_post_encrypted'),
     path('api/ping', views.api_ping, name='api_ping'),
     path('api/time', views.api_time, name='api_time'),
-
+    path('room-actions/<int:room_id>/delete/<int:action_id>/', views.delete_action, name='delete_action'),
+    path('room-actions/<int:room_id>/edit/<int:action_id>/', views.edit_action, name='edit_action'),
 ]
