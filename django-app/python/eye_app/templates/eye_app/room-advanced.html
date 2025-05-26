@@ -136,20 +136,8 @@
                     y: d.y
                 })).filter(d => d.x && d.y !== null);
 
-                const dataExtent = d3.extent(data, d => d.x);
-                const intendedStart = chartRangeStart;  // from your existing code, e.g. 20:00:45
-                const intendedEnd = chartRangeEnd;      // e.g. 22:06:48
-
-                // Domain start: earliest of data start and intended start
-                const domainStart = d3.min([dataExtent[0], intendedStart]);
-
-                // Domain end: latest of data end and intended end, plus a small padding (e.g., 5 seconds)
-                const paddingMs = 5 * 1000; // 5 seconds padding
-                const domainEndRaw = d3.max([dataExtent[1], intendedEnd]);
-                const domainEnd = new Date(domainEndRaw.getTime() + paddingMs);
-
                 const x = d3.scaleTime()
-                    .domain([domainStart, domainEnd])
+                    .domain([chartRangeStart, chartRangeEnd])
                     .range([0, width]);
 
                 const y = d3.scaleLinear()
