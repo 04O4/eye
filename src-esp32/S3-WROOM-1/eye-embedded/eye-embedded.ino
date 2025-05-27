@@ -202,6 +202,7 @@ void loop_core0(void *pvParameters) {
       struct timeval tv;
       gettimeofday(&tv, NULL);
       TIME_EPOCHMS = (tv.tv_sec * 1000L) + (tv.tv_usec / 1000);
+      
     }
 
     /* - SENSORS - */
@@ -216,6 +217,7 @@ void loop_core0(void *pvParameters) {
      if (now - lastWifiCheck >= 1600) {
       check_wifi_connection_status();
       lastWifiCheck = now;
+      // Serial.println(TIME_EPOCHMS);
     }
 
     if (now - lastReadIp >= 3200) {
@@ -261,10 +263,11 @@ void loop_core1(void *pvParameters) {
     //   Serial.println("its" + String(now));
     //   timeOffset = millis();
     // }
-    if (now - lastTimeSyncAttempt >= 700) {
+    if (now - lastTimeSyncAttempt >= 400) {
+      
       if (TIME_STATUS != TIME_SYNC && WIFI_STATUS == WIFI_CONNECTED) {
         uint64_t epoch_ms = get_server_time();
-        // Serial.println("( SYNCHRONIZED TIME "+String(epoch_ms)+" MS )");
+        Serial.println("( SYNCHRONIZED TIME "+String(epoch_ms)+" MS )");
         if (epoch_ms > 0) {
           struct timeval tv;
           tv.tv_sec = epoch_ms / 1000; 
@@ -288,9 +291,7 @@ void loop_core1(void *pvParameters) {
     }
 
     /* - SENSORS - */
-// APP_STATUS == APP_CONNECTED
-  if (now - lastSensorSend >= 59000) {
-      // && APP_STATUS == APP_CONNECTED
+  if (now - lastSensorSend >= 19000) {
       
       if (WIFI_STATUS == WIFI_CONNECTED && APP_STATUS == APP_CONNECTED && UUID.length() == 64) {
         if(FIRST_TRY_AFTER_REEBOOT){
@@ -305,13 +306,6 @@ void loop_core1(void *pvParameters) {
         }
       else{
          if (!USE_ENCRYPTION){
-            // const char* ENCRYPT_KEY_FLASH = ENCRYPT_KEY.c_str();
-            // hex_to_byte_array(ENCRYPT_KEY_FLASH,key2,hexadecimalKeyLength);
-            // USE_ENCRYPTION = true;
-            // Serial.println("Zrobione z flasha");
-            // send_json_post_request(API_ENCRYPTED_URL, make_json_to_send("post",read_sensors_as_json()));
-          // Serial.println(WiFi.localIP());
-          //  Serial.println(make_json_to_send("post",read_sensors_as_json()));
           Serial.println("JSON bez szyfrowania");
           send_json_post_request(API_URL,make_json_to_send("post",read_sensors_as_json()));
          }
@@ -321,30 +315,12 @@ void loop_core1(void *pvParameters) {
           {
           Serial.println("Brak klucza");
           }
-          //  encrypted_json = encrypt_json_request(make_json_to_send("post",read_sensors_as_json()));
-           
-          // encrypted_json = encrypt_json_request(read_sensors_as_json());
-          //  send_json_post_request(API_URL, encrypt_json_request(make_json_to_send("post",read_sensors_as_json())));
-            // Serial.println(encrypted_json);
-
+         
             String json_to_encrypt = make_json_encrypted_to_send(read_sensors_as_json());
             String encrypted_json_new = encrypt_json(json_to_encrypt);
             String pref = add_encrypt_prefix_json("post",encrypted_json_new);
             Serial.println(pref);
             send_json_post_request(API_ENCRYPTED_URL,pref);
-            // Serial.println("====================================================");
-
-            // decrypt_json();
-
-            // String pref = add_encrypt_prefix_json(encrypted_json);
-
-            // Serial.println(make_json_to_send("post",read_sensors_as_json()));
-            // Serial.println("====================================================");
-            // Serial.println(pref);
-            // send_json_post_request(API_ENCRYPTED_URL,pref);
-            // decrypted_json = decrypt_json();
-            // Serial.println(decrypted_json); 
-        // }
         }
       }
     } else{

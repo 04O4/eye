@@ -6,9 +6,9 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import logout
 from django.views import View
 from django.shortcuts import render, get_object_or_404, redirect
-from datetime import datetime, time as dtime, timedelta
-import time as pytime
+from datetime import datetime, time as dtime, timedelta, timezone
 from django.utils import timezone
+import time as pytime
 from time import strftime, localtime
 import eye_app.models
 from .models import Room, SensorDevice, Measurement, ens160, gy906, sen22396, ParameterVisibility, Access, RoomQualities, RoomActions
@@ -808,20 +808,23 @@ def unpad(padded_data: bytes) -> bytes:
     pad_len = padded_data[-1]
     return padded_data[:-pad_len]
 
-def check_if_dev_is_in_db(data):
+def check_if_dev_is_in_db(data,time_epoch):
     dev_uuid = data.get("dev_uuid")
     dev_addr = data.get("dev_addr")
+    timestamp_seconds = time_epoch / 1000.0
 
+    naive_datetime = datetime.fromtimestamp(timestamp_seconds)
+    timestamp = pytz.utc.localize(naive_datetime)
     try:
         device = SensorDevice.objects.get(device_uuid=dev_uuid)
         device.ip = dev_addr
-        device.last_seen = timezone.now()
+        device.last_seen = timestamp
         device.save()
         return device
     except SensorDevice.DoesNotExist:
         return JsonResponse({"error": "There is no such a device in db"}, status=400)
 
-def add_sensors_data(device,sensors):
+def add_sensors_data(device,sensors,time_epoch):
     ens160_instance = None
     gy906_instance = None
     sen22396_instance = None
@@ -847,7 +850,16 @@ def add_sensors_data(device,sensors):
                 temperature=int(readings.get("object_temperature", 0))
             )
 
-    timestamp = timezone.now()
+
+    timestamp_seconds = time_epoch / 1000.0
+
+    naive_datetime = datetime.fromtimestamp(timestamp_seconds)
+    timestamp = pytz.utc.localize(naive_datetime)
+
+        # Debug - wyświetl timestamp
+    print(f"Original epoch_ms: {time_epoch}")
+    print(f"Converted timestamp: {timestamp}")
+
 
     Measurement.objects.create(
         dev_id=device,
@@ -886,12 +898,14 @@ def api_post_encrypted(request):
     print(body)
     try:
         data = json.loads(body)
-
-
         key = bytes.fromhex(hex_key)
-        device = check_if_dev_is_in_db(data)
+
+        time_epoch = data.get("time_epoch")
+        device = check_if_dev_is_in_db(data,time_epoch)
         encrypted_hex = data.get("encrypted")
+
         encrypted_bytes = bytes.fromhex(encrypted_hex)
+
 
         cipher = AES.new(key,AES.MODE_ECB)
         decrypted = cipher.decrypt(encrypted_bytes)
@@ -900,8 +914,9 @@ def api_post_encrypted(request):
             return JsonResponse({"error": "Błąd podczas odszyfrowania"}, status=400)
 
         sensors = decrypted_json.get("data",{}).get("sensors",[])
+        # time_epoch = decrypted_json.get("time_epoch")
         try:
-            add_sensors_data(device,sensors)
+            add_sensors_data(device,sensors,time_epoch)
         except Exception as e:
             return JsonResponse({"error": f"Błąd przy zapisie danych: {str(e)}"}, status=500)
 
