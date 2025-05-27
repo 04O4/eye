@@ -6,7 +6,8 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import logout
 from django.views import View
 from django.shortcuts import render, get_object_or_404, redirect
-from datetime import datetime, timedelta
+from datetime import datetime, time as dtime, timedelta
+import time as pytime
 from django.utils import timezone
 from time import strftime, localtime
 import eye_app.models
@@ -15,7 +16,6 @@ from django.http import HttpResponse
 from .forms import AccessForm, AddAccessForm, RoomForm, RoomActionForm, RoomQualitiesForm, DeviceAssignForm
 from django.http import JsonResponse
 from Crypto.Cipher import AES
-import time
 import json
 import pytz
 from django.db.models import Min, Max
@@ -271,6 +271,16 @@ def edit_action(request, room_id, action_id):
         'action': action
     })
 
+def parse_date_range(start_str, end_str):
+    try:
+        start_date = datetime.strptime(start_str, "%Y-%m-%d")
+        end_date = datetime.strptime(end_str, "%Y-%m-%d")
+        start = datetime.combine(start_date, dtime.min)  # 00:00:00
+        end = datetime.combine(end_date, dtime.max)      # 23:59:59.999999
+        return start, end
+    except:
+        return None, None
+
 @login_required
 def room_advanced(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
@@ -291,43 +301,24 @@ def room_advanced(request, room_id):
         earliest=Min("timestamp"),
         latest=Max("timestamp")
     )
-    earliest = timestamp_range["earliest"]
-    latest = timestamp_range["latest"]
-
-    # Fallback to now if no data
     fallback_now = datetime.now()
-    earliest = earliest or fallback_now
-    latest = latest or fallback_now
+    earliest = timestamp_range["earliest"] or fallback_now
+    latest = timestamp_range["latest"] or fallback_now
 
-    # Calculate time span and padding
-    time_span = latest - earliest
-    padding = timedelta(seconds=time_span.total_seconds() * 0.02)
-
-    # Apply ±2% padding
-    default_start = earliest
-    default_end = latest
-
-    # Use GET range if provided
+    # Parse user-supplied date range (from date inputs)
     start_str = request.GET.get("start")
     end_str = request.GET.get("end")
 
     if start_str and end_str:
-        # If GET range is present, apply ±2% padding
-        raw_start = parse_datetime(start_str)
-        raw_end = parse_datetime(end_str)
-        if raw_start and raw_end:
-            time_span = raw_end - raw_start
-            padding = timedelta(seconds=time_span.total_seconds() * 0.02)
-            start = raw_start
-            end = raw_end
+        parsed = parse_date_range(start_str, end_str)
+        if parsed[0] and parsed[1]:
+            start, end = parsed
         else:
-            # Fallback to full range if parse failed
-            start = default_start
-            end = default_end
+            start = datetime.combine(earliest.date(), dtime.min)
+            end = datetime.combine(latest.date(), dtime.max)
     else:
-        # No GET range — use full padded range from DB
-        start = default_start
-        end = default_end
+        start = datetime.combine(earliest.date(), dtime.min)
+        end = datetime.combine(latest.date(), dtime.max)
 
     # Fetch measurements in that range
     measurements = (
@@ -337,7 +328,7 @@ def room_advanced(request, room_id):
         .select_related('sen22396', 'ens160', 'gy906', 'dht11')
     )
 
-    # Chart-friendly timestamp formatting
+    # Format chart data
     def extract_series(ms, accessor):
         result = []
         for m in ms:
@@ -348,7 +339,7 @@ def room_advanced(request, room_id):
                         "x": m.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
                         "y": val
                     })
-            except Exception:
+            except:
                 continue
         return result
 
@@ -378,12 +369,12 @@ def room_advanced(request, room_id):
         "user_access": access,
         "chart_data": chart_data,
         "parameters": parameters,
-        "start": start.strftime('%Y-%m-%dT%H:%M:%S'),
-        "end": end.strftime('%Y-%m-%dT%H:%M:%S'),
+        "start": start.strftime('%Y-%m-%d'),  # For <input type="date">
+        "end": end.strftime('%Y-%m-%d'),
         "start_iso": start.strftime('%Y-%m-%d %H:%M:%S'),
         "end_iso": end.strftime('%Y-%m-%d %H:%M:%S'),
-        "full_range_start": default_start.strftime('%Y-%m-%dT%H:%M:%S'),
-        "full_range_end": default_end.strftime('%Y-%m-%dT%H:%M:%S'),
+        "full_range_start": earliest.strftime('%Y-%m-%d'),
+        "full_range_end": latest.strftime('%Y-%m-%d'),
     })
 
 @login_required
@@ -870,7 +861,7 @@ def add_sensors_data(device,sensors):
 # -- Embedded_API
 @csrf_exempt
 def api_time(request):
-    epoch_ms = int(time.time() * 1000)
+    epoch_ms = int(pytime.time() * 1000)
     response_data = {
         "time_epoch_ms": epoch_ms
     }

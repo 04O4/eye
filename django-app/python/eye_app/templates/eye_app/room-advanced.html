@@ -32,14 +32,14 @@
                     <span>Od:</span>
                 </td>
                 <td>
-                    <input id="start-time" type="datetime-local" step="1" name="start" value="{{ start }}"
+                    <input id="start-time" type="date" step="1" name="start" value="{{ start }}"
                         class="form-control w-100">
                 </td>
                 <td>
                     <span>Do:</span>
                 </td>
                 <td>
-                    <input id="end-time" type="datetime-local" step="1" name="end" value="{{ end }}" class="form-control w-100">
+                    <input id="end-time" type="date" step="1" name="end" value="{{ end }}" class="form-control w-100">
                 </td>
                 <td>
                     <button type="submit" class="btn btn-light ms-2">Zastosuj</button>
@@ -48,12 +48,13 @@
             <tr>
                 <td></td>
                 <td>
-                    <button type="button" id="set-full-range" class="btn btn-outline-light w-100 text-start">Ustaw pełny zakres
-                        danych</button>
+                    <button type="button" id="set-full-range" class="btn btn-outline-light w-100 text-start">Ustaw pełny
+                        zakres</button>
                 </td>
                 <td></td>
                 <td>
-                    <button type="button" id="set-now" class="btn btn-outline-light w-100 text-start">Ustaw "do" na teraz</button>
+                    <button type="button" id="set-now" class="btn btn-outline-light w-100 text-start">Ustaw "do" na
+                        teraz</button>
                 </td>
             </tr>
         </table>
@@ -69,10 +70,8 @@
             const pad = n => String(n).padStart(2, "0");
 
             const localISO = now.getFullYear() + "-" +
-                pad(now.getMonth()) + "-" +
-                pad(now.getDate()) + "T" +
-                pad(now.getHours()) + ":" +
-                pad(now.getMinutes());
+                pad(now.getMonth() + 1) + "-" +
+                pad(now.getDate());
 
             document.getElementById("end-time").value = localISO;
         });
@@ -194,7 +193,7 @@
             });
         });
     </script>
-    
+
 </div>
 
 {% endblock %}
