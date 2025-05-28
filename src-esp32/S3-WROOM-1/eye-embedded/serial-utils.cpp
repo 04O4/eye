@@ -57,6 +57,11 @@ void write_encrypt_key(String key) {
   IS_ENCRYPTED_KEY = make_hex_key(ENCRYPT_KEY);
 }
 
+void hex_key_after_reboot(String key){
+  ENCRYPT_KEY = key;
+  IS_ENCRYPTED_KEY = make_hex_key(ENCRYPT_KEY);
+}
+
 
 // DecareKesForAsS256sncrtptionnnnn
 void write_wifi_ssid(String ssid) {
@@ -154,7 +159,7 @@ void print_help() {
     "![0]{}# -> Print WiFi status\n"
     "![1]{}# -> Print Time Client status\n"
     "![2]{}# -> Print EYE APP status\n"
-    "![3]{}# -> Print Device status\n"
+    "![3]{}# -> Print Device info\n"
     "![4]{}# -> Print Sensor status\n"
     "\n"
     "![a]{SSID}#     -> Write WiFi SSID\n"
@@ -201,8 +206,9 @@ void print_app_status() {
 void print_dev_status() {
   print_ln(
     TOP_LINE + 
-    "UUID        -> " + UUID + "\n" +
-    "ENCRYPT_KEY -> " + ENCRYPT_KEY + "\n" +
+    "UUID           -> " + UUID + "\n" +
+    "ENCRYPT_KEY    -> " + ENCRYPT_KEY + "\n" +
+    "ENCRYPTED JSON -> " + (USE_ENCRYPTION ? "TRUE" : "FALSE") + "\n" +  
     // "            -> " + ENCRYPT_KEY.substring(16,16) + "\n" +
     // "            -> " + ENCRYPT_KEY.substring(32,16) + "\n" +
     // "            -> " + ENCRYPT_KEY.substring(48,16) + "\n" +
@@ -222,7 +228,7 @@ void print_sens_status() {
 void should_use_encryption(String input){
 
   if (input != "0" && input != "1"){
-    print_ln("WRONG INPUT NUMBER, YOU CAN CHOSE ONLY BETWEEN 0 AND 1 !");
+    print_ln("( WRONG INPUT NUMBER, YOU CAN CHOSE ONLY BETWEEN 0 AND 1 ! )");
     print_ln(input + " : " + input.length() + " : " + input[0]);
     return;
   }

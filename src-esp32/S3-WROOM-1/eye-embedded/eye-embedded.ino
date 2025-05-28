@@ -214,7 +214,7 @@ void loop_core0(void *pvParameters) {
 
     /* - WIFI - */
 
-     if (now - lastWifiCheck >= 1600) {
+     if (now - lastWifiCheck >= 10000) {
       check_wifi_connection_status();
       lastWifiCheck = now;
       // Serial.println(TIME_EPOCHMS);
@@ -227,7 +227,7 @@ void loop_core0(void *pvParameters) {
       lastReadIp = now;
     }
     
-     if (now - lastReconnect >= 3200) {
+     if (now - lastReconnect >= 10000) {
       if (WIFI_STATUS == WIFI_DISCONNECTED) {
         reconnect_to_wifi();
         lastReconnect = now;
@@ -253,7 +253,7 @@ void loop_core1(void *pvParameters) {
   unsigned long lastLedD11Low = 0;
   unsigned long lastSensorSend = 0;
   unsigned long lastKeyExpirationCheck = 0;
-  
+  unsigned long lastConnectionWithApp = 0;
   while (true) {
 
     /* - TIME - */
@@ -290,50 +290,47 @@ void loop_core1(void *pvParameters) {
       lastLedD11Low = now;
     }
 
+    if (now - lastConnectionWithApp >= 15000){
+      check_server_connection();
+      lastConnectionWithApp = now;
+    }
+
     /* - SENSORS - */
-  if (now - lastSensorSend >= 19000) {
+  if (now - lastSensorSend >= 60000) {
       
       if (WIFI_STATUS == WIFI_CONNECTED && APP_STATUS == APP_CONNECTED && UUID.length() == 64) {
         if(FIRST_TRY_AFTER_REEBOOT){
           if(ENCRYPT_KEY.length() == 64){
-          write_encrypt_key(ENCRYPT_KEY);
+          hex_key_after_reboot(ENCRYPT_KEY);
           FIRST_TRY_AFTER_REEBOOT = false;
           }
           else{
-            Serial.println("brak klucza we fleshu");
+            Serial.println("( THERE IS NO KEY IN FLASH )");
             FIRST_TRY_AFTER_REEBOOT = false;
           }
         }
       else{
          if (!USE_ENCRYPTION){
-          Serial.println("JSON bez szyfrowania");
+          // Serial.println("( JSON WITHOUT ENCRYPTING )");
           send_json_post_request(API_URL,make_json_to_send("post",read_sensors_as_json()));
          }
          else 
         { 
           if (!IS_ENCRYPTED_KEY)
           {
-          Serial.println("Brak klucza");
+          Serial.println("( YOU DON'T HAVE A KEY )");
           }
-         
             String json_to_encrypt = make_json_encrypted_to_send(read_sensors_as_json());
             String encrypted_json_new = encrypt_json(json_to_encrypt);
             String pref = add_encrypt_prefix_json("post",encrypted_json_new);
-            Serial.println(pref);
+            // Serial.println(pref);
             send_json_post_request(API_ENCRYPTED_URL,pref);
         }
       }
-    } else{
-      if(APP_STATUS == APP_UNABLE_TO_SEND_PACKET){
-        check_server_connection();
       }
-    }
       lastSensorSend = now;
-      
   }
-    
     /* - - - */
-
     vTaskDelay(pdMS_TO_TICKS(100));
     if (now > 100000) 
     {

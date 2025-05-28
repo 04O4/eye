@@ -148,7 +148,7 @@ if(sizeof(key) == 32){
   int paddedLen = inputLen + (16 - (inputLen % 16));
   byte* padded = (byte*)malloc(paddedLen);
   if (!padded) {
-      Serial.println("Błąd: brak pamięci na buffor padded!");
+      Serial.println("( ERROR: NO MEMORY FOR BUFFER PADDED ! )");
       outputLen = 0;
       return;
     }
@@ -167,7 +167,7 @@ if(sizeof(key) == 32){
     free(padded);
   }
 else{
-  Serial.println("Błąd: niewłaściwy rozmiar klucza!");
+  Serial.println("( ERROR: INVALID KEY SIZE ! )");
   }
 }
 
@@ -191,18 +191,18 @@ else{
 
 void decrypt_value(const byte* encrypted, int inputLen, char* outputText) {
   if (sizeof(key) != 32) {
-    Serial.println("Błąd: niewłaściwy rozmiar klucza!");
+    Serial.println("( ERROR: INVALID KEY SIZE ! )");
     return;
   }
 
   if (inputLen % 16 != 0) {
-    Serial.println("Błąd: długość danych zaszyfrowanych nie jest wielokrotnością 16!");
+    Serial.println("( ERROR: ENCRYPTED DATA LENGTH IS NOT A MULTIPLE OF 16 ! )");
     return;
   }
 
   byte* decrypted = (byte*)malloc(inputLen);
   if (!decrypted) {
-    Serial.println("Błąd: brak pamięci na buffor decrypted!");
+    Serial.println("( ERROR: NO MEMORY FOR BUFFER DECRYPTED ! )");
     return;
   }
 
@@ -215,7 +215,7 @@ void decrypt_value(const byte* encrypted, int inputLen, char* outputText) {
   int padVal = decrypted[inputLen - 1];
 
   if (padVal < 1 || padVal > 16) {
-    Serial.println("Błąd: niepoprawny padding!");
+    Serial.println("( ERROR: INVALID PADDING ! )");
     free(decrypted);
     return;
   }
@@ -225,7 +225,7 @@ void decrypt_value(const byte* encrypted, int inputLen, char* outputText) {
 
   memcpy(outputText, decrypted, realLen);
   outputText[realLen] = '\0';
-  Serial.print("Odszyfrowana wiadomość: ");
+  Serial.print(" DECRYPTED MESSAGE: ");
   Serial.println(outputText);
 
   free(decrypted);
