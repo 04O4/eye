@@ -69,7 +69,9 @@
                                         {{ room.room_number }}
                                         <span class="ms-2 {{ room.overall_quality.1 }} fs-5">
                                             {{ room.overall_quality.0 }}
-                                            <i class="bi {{ room.overall_quality.2 }}"></i>
+                                            {% if room.overall_quality.2 %}
+                                                <i class="bi {{ room.overall_quality.2 }}"></i>
+                                            {% endif %}
                                         </span>
                                     </span>
                                     <a type="button" class="btn btn-outline-light btn-sm"
@@ -81,25 +83,31 @@
                         </tr>
                     </table>
 
-                    <table class="table table-sm">
-                        <thead>
-                            <tr>
-                                <th>Nazwa</th>
-                                <th>Stan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for q in room.quality_display %}
-                            <tr>
-                                <td>{{ q.label }}</td>
-                                <td class="{{ q.color }}">
-                                    {{ q.text }} <i class="bi {{ q.icon }}"></i>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-
+                    {% if room.quality_display %}
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Nazwa</th>
+                                    <th>Stan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for q in room.quality_display %}
+                                <tr>
+                                    <td>{{ q.label }}</td>
+                                    <td class="{{ q.color }}">
+                                        {{ q.text }}
+                                        {% if q.icon %}
+                                            <i class="bi {{ q.icon }}"></i>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p class="text-muted">Brak danych pomiarowych.</p>
+                    {% endif %}
                 </div>
             </div>
             {% endfor %}

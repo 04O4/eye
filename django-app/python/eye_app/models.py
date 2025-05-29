@@ -12,6 +12,8 @@ class SensorDevice(models.Model):
     ip = models.CharField(max_length=50, unique=True)
     key = models.CharField(max_length=64)
     last_seen = models.DateTimeField(default=timezone.now)
+    description = models.CharField(max_length=255, blank=True, null=True)
+    room = models.ForeignKey('Room', on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
         return self.device_uuid
@@ -155,22 +157,26 @@ class RoomQualities(models.Model):
     min_bad_aqi = models.FloatField(default=0)
 
 class RoomActions(models.Model):
+    PARAMETER_CHOICES = [
+        ("temperature_ambient", "Temperatura (otoczenie)"),
+        ("temperature_close", "Temperatura (zbliżeniowa)"),
+        ("humidity", "Wilgotność"),
+        ("co2", "CO₂"),
+        ("tvoc", "TVOC"),
+        ("eco2", "eCO₂"),
+        ("aqi", "Jakość powietrza (AQI)"),
+    ]
+
     room = models.ForeignKey(Room, on_delete=models.CASCADE)
-    type = models.CharField(max_length=100)
+    parameter = models.CharField(max_length=50, choices=PARAMETER_CHOICES)
+    custom_name = models.CharField(max_length=100, blank=True)
     min = models.FloatField()
     max = models.FloatField()
     url = models.URLField()
     port = models.PositiveIntegerField()
 
-DEFAULT_PARAMETERS = [
-    {"key": "temperature_ambient", "label": "Temperatura (otoczenie)"},
-    {"key": "temperature_close", "label": "Temperatura (zbliżenie)"},
-    {"key": "humidity", "label": "Wilgotność"},
-    {"key": "co2", "label": "CO₂"},
-    {"key": "tvoc", "label": "TVOC"},
-    {"key": "eco2", "label": "eCO₂"},
-    {"key": "aqi", "label": "Jakość powietrza (AQI)"},
-]
+    def __str__(self):
+        return self.custom_name or self.get_parameter_display()
 
 
 # - - - signals

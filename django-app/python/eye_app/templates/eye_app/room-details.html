@@ -4,96 +4,83 @@
 
 <div class="col position-relative bg-body-secondary rounded me-4 p-4">
 
-    <!--nazwa pokoju w prawym górnym kącie strony -->
+    <!-- nazwa pokoju w prawym górnym rogu -->
     <div class="position-absolute top-0 end-0 bg-body-secondary p-4 rounded z-1 text-end">
         <div class="px-4 pt-3 pb-2 bg-body-tertiary rounded border">
-            <h1>C122</h1>
+            <h1>{{ room.room_number }}</h1>
         </div>
     </div>
 
     <h1>Ustawienia Pomieszczenia</h1>
     <hr>
 
-    <div class="rounded-table-container bg-body-tertiary p-4 rounded mt-2 w-50 border">
+    <form method="post">
+        {% csrf_token %}
 
-        <!--pierwsza połowa danych-->
-        <div class="rounded-table-container bg-body-tertiary p-2 pb-0 rounded mt-2 border w-100">
-            <table class="table align-middle">
-                <tr>
-                    <td>Nazwa:</td>
-                    <td>
-                        <input type="text" class="form-control" placeholder="Nazwa Pomieszczenia" value="C122">
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="2">
-                        <p class="mt-2 mb-0">Opis:</p>
-                        <textarea class="form-control mt-2 auto-resize" placeholder="Opis Pomieszczenia"
-                            oninput="autoResize(this)">{{ room.description }}</textarea>
-                        <script>
-                            function autoResize(txtar) {
-                                txtar.style.height = 'auto';
-                                txtar.style.height = (txtar.scrollHeight) + 'px';
-                            }
-                            window.addEventListener('DOMContentLoaded', () => {
-                                document.querySelectorAll('.auto-resize').forEach(autoResize);
-                            });
-                        </script>
-                    </td>
-                </tr>
-                <tr>
-                    <td>Pojemność:</td>
-                    <td>
-                        <input type="number" class="form-control" value="{{ room.capacity }}">
-                    </td>
-                </tr>
-                <tr>
-                    <td>Piętro:</td>
-                    <td>
-                        <input type="number" class="form-control" value="{{ room.floor }}" value="1">
-                    </td>
-                </tr>
-                <tr>
-                    <td>ID:</td>
-                    <td>
-                        <input disabled type="number" class="form-control" value="{{ room.id }}">
-                    </td>
-                </tr>
-                <tr>
-                    <td>Device UUID:</td>
-                    <td>
-                        <input disabled type="text" class="form-control" value="-1">
-                    </td>
-                </tr>
-            </table>
+        <div class="bg-body-tertiary p-4 rounded mt-2 border w-50">
+
+            <div class="row mb-3">
+                <label class="col-sm-4 col-form-label">Nazwa:</label>
+                <div class="col-sm-8">
+                    {{ form.room_number }}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-4 col-form-label">Opis:</label>
+                <div class="col-sm-8">
+                    {{ form.description }}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-4 col-form-label">Pojemność:</label>
+                <div class="col-sm-8">
+                    {{ form.capacity }}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-4 col-form-label">Piętro:</label>
+                <div class="col-sm-8">
+                    {{ form.floor }}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-4 col-form-label">ID pokoju:</label>
+                <div class="col-sm-8">
+                    <input disabled type="number" class="form-control" value="{{ room.id }}">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-4 col-form-label">Urządzenie (UUID):</label>
+                <div class="col-sm-8">
+                    {{ form.device_id }}
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-start mt-3">
+                <button type="submit" class="btn btn-light me-2">
+                    <span class="bi bi-floppy"></span> Zapisz Zmiany
+                </button>
+                <a href="{% url 'main' %}" class="btn btn-light">
+                    <span class="bi bi-x-square"></span> Anuluj
+                </a>
+            </div>
         </div>
-
-        <!--druga połowa danych-->
-        <div class="rounded-table-container bg-body-tertiary p-2 pb-0 rounded mt-4 mb-2 border w-100">
-            <table class="table align-middle">
-                <tr>
-                    <th colspan="2">Wagi pomiarów:</th>
-                </tr>
-                <tr>
-                    <td>Temperatura:</td>
-                    <td>
-                        <input type="number" class="form-control" placeholder="0.7">
-                    </td>
-                </tr>
-                <tr>
-                    <td>CO2:</td>
-                    <td>
-                        <input type="number" class="form-control" placeholder="0.3">
-                    </td>
-                </tr>
-            </table>
-        </div>
-        <button type="button" class="btn btn-light mt-2 me-1"><span class="bi bi-floppy"></span> Zapisz Zmiany</button>
-        <button type="button" class="btn btn-light mt-2 me-1"><span class="bi bi-trash3"></span> Usuń</button>
-        <button type="button" class="btn btn-light mt-2 me-1"><span class="bi bi-x-square"></span> Anuluj</button>
-
-    </div>
-
+    </form>
 </div>
+
+<script>
+    function autoResize(txtar) {
+        txtar.style.height = 'auto';
+        txtar.style.height = (txtar.scrollHeight) + 'px';
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.auto-resize').forEach(autoResize);
+    });
+</script>
 
 {% endblock %}

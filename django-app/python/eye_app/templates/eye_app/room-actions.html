@@ -29,7 +29,30 @@
                 <form method="post">
                     {% csrf_token %}
                     <div class="modal-body">
-                        {{ form.as_p }}
+                        <div class="mb-3">
+                            <label for="id_parameter" class="form-label">Typ pomiaru</label>
+                            {{ form.parameter }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_custom_name" class="form-label">Nazwa (opcjonalna)</label>
+                            {{ form.custom_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_min" class="form-label">Minimalna wartość</label>
+                            {{ form.min }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_max" class="form-label">Maksymalna wartość</label>
+                            {{ form.max }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_url" class="form-label">URL</label>
+                            {{ form.url }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_port" class="form-label">Port</label>
+                            {{ form.port }}
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="submit" class="btn btn-light">
@@ -64,7 +87,7 @@
                 {% for action in actions %}
                 <tr>
                     <td>{{ action.id }}</td>
-                    <td>{{ action.type }}</td>
+                    <td>{{ action.custom_name|default:action.get_parameter_display }}</td>
                     <td>{{ action.min }} - {{ action.max }}</td>
                     <td>{{ action.url }}</td>
                     <td>{{ action.port }}</td>

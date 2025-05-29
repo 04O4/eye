@@ -102,51 +102,60 @@ def main(request):
 
         qualities = {}
         if rq:
-            qualities["temperature_ambient"] = get_long_quality(values.get("temperature_ambient"), {
+            def quality_or_none(value, thresholds, fn):
+                return fn(value, thresholds) if value is not None else None
+
+            qualities["temperature_ambient"] = quality_or_none(values.get("temperature_ambient"), {
                 "max_bad": rq.max_bad_temp_otocz,
                 "max_mid": rq.max_mid_temp_otocz,
                 "max_good": rq.max_good_temp_otocz,
                 "max_mid2": rq.max_mid2_temp_otocz,
                 "min_bad2": rq.min_bad2_temp_otocz,
-            })
-            qualities["temperature_close"] = get_long_quality(values.get("temperature_close"), {
+            }, get_long_quality)
+
+            qualities["temperature_close"] = quality_or_none(values.get("temperature_close"), {
                 "max_bad": rq.max_bad_temp_zbliz,
                 "max_mid": rq.max_mid_temp_zbliz,
                 "max_good": rq.max_good_temp_zbliz,
                 "max_mid2": rq.max_mid2_temp_zbliz,
                 "min_bad2": rq.min_bad2_temp_zbliz,
-            })
-            qualities["humidity"] = get_long_quality(values.get("humidity"), {
+            }, get_long_quality)
+
+            qualities["humidity"] = quality_or_none(values.get("humidity"), {
                 "max_bad": rq.max_bad_wiglotnosc,
                 "max_mid": rq.max_mid_wiglotnosc,
                 "max_good": rq.max_good_wiglotnosc,
                 "max_mid2": rq.max_mid2_wiglotnosc,
                 "min_bad2": rq.min_bad2_wiglotnosc,
-            })
-            qualities["co2"] = get_short_quality(values.get("co2"), {
+            }, get_long_quality)
+
+            qualities["co2"] = quality_or_none(values.get("co2"), {
                 "max_good": rq.max_good_co2,
                 "min_mid": rq.min_mid_co2,
                 "max_mid": rq.max_mid_co2,
                 "min_bad": rq.min_bad_co2,
-            })
-            qualities["tvoc"] = get_short_quality(values.get("tvoc"), {
+            }, get_short_quality)
+
+            qualities["tvoc"] = quality_or_none(values.get("tvoc"), {
                 "max_good": rq.max_good_tvoc,
                 "min_mid": rq.min_mid_tvoc,
                 "max_mid": rq.max_mid_tvoc,
                 "min_bad": rq.min_bad_tvoc,
-            })
-            qualities["eco2"] = get_short_quality(values.get("eco2"), {
+            }, get_short_quality)
+
+            qualities["eco2"] = quality_or_none(values.get("eco2"), {
                 "max_good": rq.max_good_eco2,
                 "min_mid": rq.min_mid_eco2,
                 "max_mid": rq.max_mid_eco2,
                 "min_bad": rq.min_bad_eco2,
-            })
-            qualities["aqi"] = get_short_quality(values.get("aqi"), {
+            }, get_short_quality)
+
+            qualities["aqi"] = quality_or_none(values.get("aqi"), {
                 "max_good": rq.max_good_aqi,
                 "min_mid": rq.min_mid_aqi,
                 "max_mid": rq.max_mid_aqi,
                 "min_bad": rq.min_bad_aqi,
-            })
+            }, get_short_quality)
 
         quality_display = []
         score = 0
@@ -176,12 +185,15 @@ def main(request):
                     case "Zły":
                         score += 1
 
-        if score >= 12:
-            room.overall_quality = ("Dobry", "text-success", "bi-emoji-smile")
-        elif score >= 8:
-            room.overall_quality = ("Średni", "text-warning", "bi-emoji-neutral")
+        if quality_display:
+            if score >= 12:
+                room.overall_quality = ("Dobry", "text-success", "bi-emoji-smile")
+            elif score >= 8:
+                room.overall_quality = ("Średni", "text-warning", "bi-emoji-neutral")
+            else:
+                room.overall_quality = ("Zły", "text-danger", "bi-emoji-frown")
         else:
-            room.overall_quality = ("Zły", "text-danger", "bi-emoji-frown")
+            room.overall_quality = ("Brak danych", "text-muted", "")
 
         room.quality_display = quality_display
         _rooms.append(room)
@@ -380,14 +392,29 @@ def room_advanced(request, room_id):
 @login_required
 def room_details(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
+
+    permission_result = check_view_edit_permission(request, room_id)
+    if permission_result is not True:
+        return permission_result
+
     try:
         user_access = Access.objects.get(room=room, user=request.user)
     except Access.DoesNotExist:
         user_access = None
-    permission_result = check_view_edit_permission(request, room_id)
-    if permission_result is not True:
-        return permission_result
-    return render(request, 'eye_app/room-details.html', {'room': room, 'user_access': user_access})
+
+    if request.method == 'POST':
+        form = RoomForm(request.POST, instance=room)
+        if form.is_valid():
+            form.save()
+            return redirect('room_details', room_id=room.id)
+    else:
+        form = RoomForm(instance=room)
+
+    return render(request, 'eye_app/room-details.html', {
+        'room': room,
+        'form': form,
+        'user_access': user_access
+    })
 
 @login_required
 def room_device(request, room_id):
@@ -699,21 +726,19 @@ def manage_devices(request):
 def edit_device(request, sensordevice_id):
     if not request.user.is_staff:
         source_url = request.build_absolute_uri()
-        return render(request, 'eye_app/no_permission_other.html',
-                      {'source': source_url})
+        return render(request, 'eye_app/no_permission_other.html', {'source': source_url})
+
     device = get_object_or_404(SensorDevice, id=sensordevice_id)
-    rooms = Room.objects.all()
 
     if request.method == 'POST':
         device.device_uuid = request.POST.get('uuid', device.device_uuid)
         device.key = request.POST.get('key', device.key)
         device.description = request.POST.get('description', device.description)
         device.ip = request.POST.get('ip_address', device.ip)
-        device.room_id = request.POST.get('room', device.room_id)
         device.save()
         return redirect('manage_devices')
 
-    return render(request, 'eye_app/edit-device.html', {'device': device, 'rooms': rooms})
+    return render(request, 'eye_app/edit-device.html', {'device': device})
 
 @login_required
 def delete_device(request, sensordevice_id):

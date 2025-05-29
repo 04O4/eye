@@ -24,7 +24,23 @@ class RoomQualitiesForm(forms.ModelForm):
 class RoomActionForm(forms.ModelForm):
     class Meta:
         model = RoomActions
-        fields = ['type', 'min', 'max', 'url', 'port']
+        fields = ['parameter', 'custom_name', 'min', 'max', 'url', 'port']
+        labels = {
+            'parameter': 'Typ pomiaru',
+            'custom_name': 'Nazwa (opcjonalna)',
+            'min': 'Minimalna wartość',
+            'max': 'Maksymalna wartość',
+            'url': 'URL',
+            'port': 'Port'
+        }
+        widgets = {
+            'parameter': forms.Select(attrs={'class': 'form-select'}),
+            'custom_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'np. Temperatura w sali C122'}),
+            'min': forms.NumberInput(attrs={'class': 'form-control'}),
+            'max': forms.NumberInput(attrs={'class': 'form-control'}),
+            'url': forms.URLInput(attrs={'class': 'form-control'}),
+            'port': forms.NumberInput(attrs={'class': 'form-control'}),
+        }
 
 class AccessForm(forms.ModelForm):
     class Meta:

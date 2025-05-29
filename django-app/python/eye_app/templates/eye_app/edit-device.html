@@ -1,42 +1,33 @@
-<!-- edit-device.html -->
 {% extends 'eye_app/base.html' %}
 
 {% block main %}
-<div class="container rounded bg-body-secondary pb-4 pt-4 w-75">
-    <h1>Edytuj Urządzenie</h1>
-    <hr>
-
-    <a type="button" class="btn btn-outline-light text-start mb-1" href="{% url 'manage_devices' %}"><span class="bi bi-arrow-left"></span> Wróć Do Zarządzania Urządzeniami</a><br>
-
+<div class="container mt-4">
+    <h2>Edytuj urządzenie</h2>
     <form method="POST">
         {% csrf_token %}
+
         <div class="mb-3">
             <label for="uuid" class="form-label">UUID</label>
-            <input type="text" class="form-control" id="uuid" name="uuid" value="{{ device.uuid }}" required>
+            <input type="text" class="form-control" id="uuid" name="uuid" value="{{ device.device_uuid }}" required>
         </div>
+
         <div class="mb-3">
             <label for="key" class="form-label">Klucz</label>
             <input type="text" class="form-control" id="key" name="key" value="{{ device.key }}" required>
         </div>
+
         <div class="mb-3">
             <label for="description" class="form-label">Opis</label>
             <input type="text" class="form-control" id="description" name="description" value="{{ device.description }}">
         </div>
+
         <div class="mb-3">
             <label for="ip_address" class="form-label">Adres IP</label>
-            <input type="text" class="form-control" id="ip_address" name="ip_address" value="{{ device.ip_address }}" required>
-        </div>
-        <div class="mb-3">
-            <label for="room" class="form-label">Pokój</label>
-            <select class="form-select" id="room" name="room">
-                <option value="">Brak pokoju</option>
-                {% for room in rooms %}
-                    <option value="{{ room.id }}" {% if room.id == device.room.id %}selected{% endif %}>{{ room.name }}</option>
-                {% endfor %}
-            </select>
+            <input type="text" class="form-control" id="ip_address" name="ip_address" value="{{ device.ip }}" required>
         </div>
 
-        <button type="submit" class="btn btn-success">Zapisz</button>
+        <button type="submit" class="btn btn-primary">Zapisz</button>
+        <a href="{% url 'manage_devices' %}" class="btn btn-secondary">Anuluj</a>
     </form>
 </div>
 {% endblock %}
