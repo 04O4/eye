@@ -168,7 +168,7 @@ class RoomActions(models.Model):
     ]
 
     room = models.ForeignKey(Room, on_delete=models.CASCADE)
-    parameter = models.CharField(max_length=50, choices=PARAMETER_CHOICES)
+    parameter = models.CharField(max_length=50, choices=PARAMETER_CHOICES, default="default")
     custom_name = models.CharField(max_length=100, blank=True)
     min = models.FloatField()
     max = models.FloatField()
