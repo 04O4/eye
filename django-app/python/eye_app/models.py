@@ -168,7 +168,7 @@ class RoomActions(models.Model):
     ]
 
     room = models.ForeignKey(Room, on_delete=models.CASCADE)
-    parameter = models.CharField(max_length=50, choices=PARAMETER_CHOICES, default="default")
+    parameter = models.CharField(max_length=50, choices=PARAMETER_CHOICES, default="default./")
     custom_name = models.CharField(max_length=100, blank=True)
     min = models.FloatField()
     max = models.FloatField()
@@ -180,6 +180,16 @@ class RoomActions(models.Model):
 
 
 # - - - signals
+DEFAULT_PARAMETERS = [
+    {"key": "temperature_ambient", "label": "Temperatura (otoczenie)"},
+    {"key": "temperature_close", "label": "Temperatura (zbliżeniowa)"},
+    {"key": "humidity", "label": "Wilgotność"},
+    {"key": "co2", "label": "CO₂"},
+    {"key": "tvoc", "label": "TVOC"},
+    {"key": "eco2", "label": "eCO₂"},
+    {"key": "aqi", "label": "Jakość powietrza (AQI)"},
+]
+
 @receiver(post_save, sender=Room)
 def create_default_room_quality(sender, instance, created, **kwargs):
     if created:
