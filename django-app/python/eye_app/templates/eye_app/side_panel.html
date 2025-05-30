@@ -5,13 +5,13 @@
     </a>
     <hr>
 
+    {% if room %}
     <div class="btn-group-vertical my-2 w-100" role="group">
         <a type="button" {% if user_access.has_read_access or user.is_staff %} style="opacity:1.0" {% else %} style="opacity:0.2" {% endif %}
            class="btn btn-outline-light text-start {% if request.resolver_match.url_name == 'room_overall' %}active{% endif %}"
            href="{% url 'room_overall' room.id %}">
             Widok Ogólny
         </a>
-
 
         <a type="button" {% if user_access.has_read_access or user.is_staff %} style="opacity:1.0" {% else %} style="opacity:0.2" {% endif %}
            class="btn btn-outline-light text-start {% if request.resolver_match.url_name == 'room_advanced' %}active{% endif %}"
@@ -58,7 +58,7 @@
            href="{% url 'room_device' room.id %}">
             Ustawienia Urządzenia
         </a>
-
     </div>
+    {% endif %}
 </div>
 {% endblock %}

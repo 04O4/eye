@@ -7,8 +7,12 @@
     <!-- nazwa pokoju w prawym górnym rogu -->
     <div class="position-absolute top-0 end-0 bg-body-secondary p-4 rounded z-1 text-end">
         <div class="px-4 pt-3 pb-2 bg-body-tertiary rounded border">
-            <h1>{{ room.room_number }}</h1>
-        </div>
+        <h1>{{ room.room_number }}</h1>
+        {% if last_seen %}
+        <span><small>Ostatnio widziany:</small></span>
+        <h5>{{ last_seen|date:"Y-m-d H:i:s" }}</h5>
+        {% endif %}
+    </div>
     </div>
 
     <h1>Ustawienia Pomieszczenia</h1>
@@ -61,12 +65,17 @@
                 </div>
             </div>
 
-            <div class="d-flex justify-content-start mt-3">
-                <button type="submit" class="btn btn-light me-2">
+            <div class="d-flex justify-content-start mt-3 gap-2">
+                <button type="submit" class="btn btn-light">
                     <span class="bi bi-floppy"></span> Zapisz Zmiany
                 </button>
                 <a href="{% url 'main' %}" class="btn btn-light">
                     <span class="bi bi-x-square"></span> Anuluj
+                </a>
+                <a href="{% url 'room_delete' room.id %}"
+                   class="btn btn-danger ms-auto"
+                   onclick="return confirm('Czy na pewno chcesz usunąć to pomieszczenie?');">
+                    <span class="bi bi-trash"></span> Usuń Pomieszczenie
                 </a>
             </div>
         </div>

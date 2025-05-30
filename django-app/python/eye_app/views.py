@@ -2,8 +2,8 @@ from Crypto.Util.Padding import unpad
 from django.contrib.auth.models import User
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth import logout
+from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
+from django.contrib.auth import logout, update_session_auth_hash
 from django.views import View
 from django.shortcuts import render, get_object_or_404, redirect
 from datetime import datetime, time as dtime, timedelta, timezone
@@ -13,7 +13,7 @@ from time import strftime, localtime
 import eye_app.models
 from .models import Room, SensorDevice, Measurement, ens160, gy906, sen22396, ParameterVisibility, Access, RoomQualities, RoomActions
 from django.http import HttpResponse
-from .forms import AccessForm, AddAccessForm, RoomForm, RoomActionForm, RoomQualitiesForm, DeviceAssignForm
+from .forms import AccessForm, AddAccessForm, RoomForm, RoomActionForm, RoomQualitiesForm, DeviceAssignForm, CreateDeviceForm
 from django.http import JsonResponse
 from Crypto.Cipher import AES
 import json
@@ -196,6 +196,7 @@ def main(request):
             room.overall_quality = ("Brak danych", "text-muted", "")
 
         room.quality_display = quality_display
+        room.last_seen = room.device_id.last_seen if room.device_id else None  # <- dodane
         _rooms.append(room)
 
     if request.user.is_staff and request.method == 'POST':
@@ -216,12 +217,24 @@ def create_room(request):
 
 @login_required
 def account_profile(request):
-    user = request.user
-    return render(request, 'eye_app/account_profile.html', {'user': user})
+    if request.method == 'POST':
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)  # ← by nie wylogowało użytkownika
+            return redirect('account_profile')
+    else:
+        form = PasswordChangeForm(request.user)
+
+    return render(request, 'eye_app/account_profile.html', {
+        'user': request.user,
+        'form': form,
+    })
 
 @login_required
 def room_actions(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
+
     permission_result = check_view_edit_permission(request, room_id)
     if permission_result is not True:
         return permission_result
@@ -247,6 +260,7 @@ def room_actions(request, room_id):
         'actions': actions,
         'form': form,
         'user_access': user_access,
+        'last_seen': room.device_id.last_seen if room.device_id else None  # ⬅️ dodane
     })
 
 @login_required
@@ -297,18 +311,15 @@ def parse_date_range(start_str, end_str):
 def room_advanced(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
 
-    # Permission check
     access = Access.objects.filter(room=room, user=request.user).first()
     if not (request.user.is_staff or (access and access.has_read_access)):
         return render(request, 'eye_app/no_permission.html', {'room': room})
 
-    # Visibility settings
     visibilities = {
         pv.parameter: pv.visible
         for pv in ParameterVisibility.objects.filter(room=room)
     }
 
-    # Get timestamp range from DB
     timestamp_range = Measurement.objects.filter(dev_id=room.device_id).aggregate(
         earliest=Min("timestamp"),
         latest=Max("timestamp")
@@ -317,7 +328,6 @@ def room_advanced(request, room_id):
     earliest = timestamp_range["earliest"] or fallback_now
     latest = timestamp_range["latest"] or fallback_now
 
-    # Parse user-supplied date range (from date inputs)
     start_str = request.GET.get("start")
     end_str = request.GET.get("end")
 
@@ -332,7 +342,6 @@ def room_advanced(request, room_id):
         start = datetime.combine(earliest.date(), dtime.min)
         end = datetime.combine(latest.date(), dtime.max)
 
-    # Fetch measurements in that range
     measurements = (
         Measurement.objects
         .filter(dev_id=room.device_id, timestamp__range=(start, end))
@@ -340,7 +349,6 @@ def room_advanced(request, room_id):
         .select_related('sen22396', 'ens160', 'gy906', 'dht11')
     )
 
-    # Format chart data
     def extract_series(ms, accessor):
         result = []
         for m in ms:
@@ -381,12 +389,13 @@ def room_advanced(request, room_id):
         "user_access": access,
         "chart_data": chart_data,
         "parameters": parameters,
-        "start": start.strftime('%Y-%m-%d'),  # For <input type="date">
+        "start": start.strftime('%Y-%m-%d'),
         "end": end.strftime('%Y-%m-%d'),
         "start_iso": start.strftime('%Y-%m-%d %H:%M:%S'),
         "end_iso": end.strftime('%Y-%m-%d %H:%M:%S'),
         "full_range_start": earliest.strftime('%Y-%m-%d'),
         "full_range_end": latest.strftime('%Y-%m-%d'),
+        "last_seen": room.device_id.last_seen if room.device_id else None  # ⬅️ dodane
     })
 
 @login_required
@@ -413,7 +422,8 @@ def room_details(request, room_id):
     return render(request, 'eye_app/room-details.html', {
         'room': room,
         'form': form,
-        'user_access': user_access
+        'user_access': user_access,
+        'last_seen': room.device_id.last_seen if room.device_id else None  # ⬅️ dodane
     })
 
 @login_required
@@ -423,22 +433,32 @@ def room_device(request, room_id):
     if permission_result is not True:
         return permission_result
 
-    user_access = Access.objects.filter(room=room, user=request.user).first()
+    try:
+        current_device = room.device_id
+    except SensorDevice.DoesNotExist:
+        current_device = None
 
-    if request.method == "POST":
+    if request.method == 'POST':
         form = DeviceAssignForm(request.POST)
         if form.is_valid():
-            selected_device = form.cleaned_data["device"]
-            room.device_id = selected_device
+            device = form.cleaned_data['device']
+            room.device_id = device
             room.save()
-            return redirect("room_device", room_id=room.id)
+            return redirect('room_device', room_id=room.id)
     else:
-        form = DeviceAssignForm(initial={"device": room.device_id})
+        form = DeviceAssignForm(initial={'device': room.device_id})
 
-    return render(request, "eye_app/room-device.html", {
-        "room": room,
-        "form": form,
-        "user_access": user_access
+    try:
+        user_access = Access.objects.get(room=room, user=request.user)
+    except Access.DoesNotExist:
+        user_access = None
+
+    return render(request, 'eye_app/room-device.html', {
+        'room': room,
+        'form': form,
+        'device': current_device,
+        'user_access': user_access,
+        'last_seen': current_device.last_seen if current_device else None,  # ⬅️ dodane
     })
 
 @login_required
@@ -449,6 +469,17 @@ def room_edit(request, room_id):
     except Access.DoesNotExist:
         user_access = None
     return render(request, 'eye_app/room-edit.html', {'room': room, 'user_access': user_access})  # unused
+
+@login_required
+def room_delete(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+
+    permission_result = check_view_edit_permission(request, room_id)
+    if permission_result is not True:
+        return permission_result
+
+    room.delete()
+    return redirect('main')
 
 @login_required
 def room_delete_access(request, room_id, access_id):
@@ -492,8 +523,6 @@ def room_manage_access(request, room_id):
                     form.save()
                     return redirect('room_manage_access', room_id=room.id)
 
-
-
     access_forms = []
     for access in access_list:
         form = AccessForm(instance=access)
@@ -508,12 +537,15 @@ def room_manage_access(request, room_id):
         user_access = Access.objects.get(room=room, user=request.user)
     except Access.DoesNotExist:
         user_access = None
+
     context = {
         'room': room,
         'access_forms': access_forms,
         'add_form': add_form,
-        'user_access': user_access
+        'user_access': user_access,
+        'last_seen': room.device_id.last_seen if room.device_id else None,  # ⬅️ dodane
     }
+
     return render(request, 'eye_app/room-manage-access.html', context)
 
 
@@ -524,10 +556,8 @@ def room_names(request, room_id):
     if permission_result is not True:
         return permission_result
 
-    # Pobierz lub stwórz rekord RoomQualities
     rq, _ = RoomQualities.objects.get_or_create(room=room)
 
-    # Obsługa formularza
     if request.method == 'POST':
         form = RoomQualitiesForm(request.POST, instance=rq)
         if form.is_valid():
@@ -541,7 +571,8 @@ def room_names(request, room_id):
     return render(request, 'eye_app/room-names.html', {
         'room': room,
         'form': form,
-        'user_access': user_access
+        'user_access': user_access,
+        'last_seen': room.device_id.last_seen if room.device_id else None  # ⬅️ dodane
     })
 
 
@@ -614,59 +645,61 @@ def room_overall(request, room_id):
 
     rq, _ = RoomQualities.objects.get_or_create(room=room)
 
-    qualities = {}
-    qualities["temperature_ambient"] = get_long_quality(values.get("temperature_ambient"), {
-        "max_bad": rq.max_bad_temp_otocz,
-        "max_mid": rq.max_mid_temp_otocz,
-        "max_good": rq.max_good_temp_otocz,
-        "max_mid2": rq.max_mid2_temp_otocz,
-        "min_bad2": rq.min_bad2_temp_otocz,
-    })
-    qualities["temperature_close"] = get_long_quality(values.get("temperature_close"), {
-        "max_bad": rq.max_bad_temp_zbliz,
-        "max_mid": rq.max_mid_temp_zbliz,
-        "max_good": rq.max_good_temp_zbliz,
-        "max_mid2": rq.max_mid2_temp_zbliz,
-        "min_bad2": rq.min_bad2_temp_zbliz,
-    })
-    qualities["humidity"] = get_long_quality(values.get("humidity"), {
-        "max_bad": rq.max_bad_wiglotnosc,
-        "max_mid": rq.max_mid_wiglotnosc,
-        "max_good": rq.max_good_wiglotnosc,
-        "max_mid2": rq.max_mid2_wiglotnosc,
-        "min_bad2": rq.min_bad2_wiglotnosc,
-    })
-    qualities["co2"] = get_short_quality(values.get("co2"), {
-        "max_good": rq.max_good_co2,
-        "min_mid": rq.min_mid_co2,
-        "max_mid": rq.max_mid_co2,
-        "min_bad": rq.min_bad_co2,
-    })
-    qualities["tvoc"] = get_short_quality(values.get("tvoc"), {
-        "max_good": rq.max_good_tvoc,
-        "min_mid": rq.min_mid_tvoc,
-        "max_mid": rq.max_mid_tvoc,
-        "min_bad": rq.min_bad_tvoc,
-    })
-    qualities["eco2"] = get_short_quality(values.get("eco2"), {
-        "max_good": rq.max_good_eco2,
-        "min_mid": rq.min_mid_eco2,
-        "max_mid": rq.max_mid_eco2,
-        "min_bad": rq.min_bad_eco2,
-    })
-    qualities["aqi"] = get_short_quality(values.get("aqi"), {
-        "max_good": rq.max_good_aqi,
-        "min_mid": rq.min_mid_aqi,
-        "max_mid": rq.max_mid_aqi,
-        "min_bad": rq.min_bad_aqi,
-    })
+    qualities = {
+        "temperature_ambient": get_long_quality(values.get("temperature_ambient"), {
+            "max_bad": rq.max_bad_temp_otocz,
+            "max_mid": rq.max_mid_temp_otocz,
+            "max_good": rq.max_good_temp_otocz,
+            "max_mid2": rq.max_mid2_temp_otocz,
+            "min_bad2": rq.min_bad2_temp_otocz,
+        }),
+        "temperature_close": get_long_quality(values.get("temperature_close"), {
+            "max_bad": rq.max_bad_temp_zbliz,
+            "max_mid": rq.max_mid_temp_zbliz,
+            "max_good": rq.max_good_temp_zbliz,
+            "max_mid2": rq.max_mid2_temp_zbliz,
+            "min_bad2": rq.min_bad2_temp_zbliz,
+        }),
+        "humidity": get_long_quality(values.get("humidity"), {
+            "max_bad": rq.max_bad_wiglotnosc,
+            "max_mid": rq.max_mid_wiglotnosc,
+            "max_good": rq.max_good_wiglotnosc,
+            "max_mid2": rq.max_mid2_wiglotnosc,
+            "min_bad2": rq.min_bad2_wiglotnosc,
+        }),
+        "co2": get_short_quality(values.get("co2"), {
+            "max_good": rq.max_good_co2,
+            "min_mid": rq.min_mid_co2,
+            "max_mid": rq.max_mid_co2,
+            "min_bad": rq.min_bad_co2,
+        }),
+        "tvoc": get_short_quality(values.get("tvoc"), {
+            "max_good": rq.max_good_tvoc,
+            "min_mid": rq.min_mid_tvoc,
+            "max_mid": rq.max_mid_tvoc,
+            "min_bad": rq.min_bad_tvoc,
+        }),
+        "eco2": get_short_quality(values.get("eco2"), {
+            "max_good": rq.max_good_eco2,
+            "min_mid": rq.min_mid_eco2,
+            "max_mid": rq.max_mid_eco2,
+            "min_bad": rq.min_bad_eco2,
+        }),
+        "aqi": get_short_quality(values.get("aqi"), {
+            "max_good": rq.max_good_aqi,
+            "min_mid": rq.min_mid_aqi,
+            "max_mid": rq.max_mid_aqi,
+            "min_bad": rq.min_bad_aqi,
+        }),
+    }
 
     return render(request, 'eye_app/room-overall.html', {
         'room': room,
         'visibilities': visibility,
         'values': values,
         'qualities': qualities,
-        'user_access': user_access
+        'user_access': user_access,
+        'last_seen': room.device_id.last_seen if room.device_id else None  # ⬅️ dodane
     })
 
 @login_required
@@ -676,8 +709,8 @@ def room_variables_visibility(request, room_id):
         user_access = Access.objects.get(room=room, user=request.user)
     except Access.DoesNotExist:
         user_access = None
-    permission_result = check_view_edit_permission(request, room_id)
 
+    permission_result = check_view_edit_permission(request, room_id)
     if permission_result is not True:
         return permission_result
 
@@ -709,18 +742,31 @@ def room_variables_visibility(request, room_id):
     return render(request, 'eye_app/room-variables-visibility.html', {
         'room': room,
         'parameters': parameters,
-        'user_access': user_access
+        'user_access': user_access,
+        'last_seen': room.device_id.last_seen if room.device_id else None,  # ⬅️ dodane
     })
 
 # @user_passes_test(lambda u: u.is_staff)
 @login_required
 def manage_devices(request):
     if not request.user.is_staff:
-        source_url = request.build_absolute_uri()
-        return render(request, 'eye_app/no_permission_other.html',
-                      {'source': source_url})
+        return redirect('main')
+
+    if request.method == 'POST':
+        form = CreateDeviceForm(request.POST)
+        if form.is_valid():
+            device = form.save(commit=False)
+            device.ip = "0.0.0.0"
+            device.save()
+            return redirect('manage_devices')
+    else:
+        form = CreateDeviceForm()
+
     devices = SensorDevice.objects.all()
-    return render(request, 'eye_app/manage-devices.html', {'devices': devices})
+    return render(request, 'eye_app/manage-devices.html', {
+        'devices': devices,
+        'form': form,
+    })
 
 @login_required
 def edit_device(request, sensordevice_id):

@@ -7,85 +7,58 @@
     <div class="position-absolute top-0 end-0 bg-body-secondary p-4 rounded z-1 text-end">
         <div class="py-2 px-4 bg-body-tertiary rounded border">
             <h1>{{ room.room_number }}</h1>
-            <span><small>Czas od ostatniego odświeżenia:</small></span>
-            <h5>10s</h5>
+            {% if last_seen %}
+            <span><small>Ostatnio widziany:</small></span>
+            <h5>{{ last_seen|date:"Y-m-d H:i:s" }}</h5>
+            {% endif %}
         </div>
     </div>
 
     <h1>Widok Zaawansowany</h1><br>
 
-    <!-- 
 
-    TODO: 
-
-    - nad wykresami wyświetlać "Obecnie: status" gdzie status też ma kolorek zakresu w którym jest, też służy jako jednostka
-    - pod wykresami wyświetlać "Min: wartość, czas" oraz "Max: wartość, czas"
-    - zaimplementować widoczność np {% if visibilities.co2 %} {% endif %}
-
-    -->
 
     <span>Przedział Czasowy:</span><br>
     <form method="get" class="d-flex flex-wrap gap-2 align-items-center mb-4">
         <table>
             <tr>
-                <td>
-                    <span>Od:</span>
-                </td>
-                <td>
-                    <input id="start-time" type="date" step="1" name="start" value="{{ start }}"
-                        class="form-control w-100">
-                </td>
-                <td>
-                    <span>Do:</span>
-                </td>
-                <td>
-                    <input id="end-time" type="date" step="1" name="end" value="{{ end }}" class="form-control w-100">
-                </td>
-                <td>
-                    <button type="submit" class="btn btn-light ms-2">Zastosuj</button>
-                </td>
+                <td><span>Od:</span></td>
+                <td><input id="start-time" type="date" name="start" value="{{ start }}" class="form-control w-100"></td>
+                <td><span>Do:</span></td>
+                <td><input id="end-time" type="date" name="end" value="{{ end }}" class="form-control w-100"></td>
+                <td><button type="submit" class="btn btn-light ms-2">Zastosuj</button></td>
             </tr>
             <tr>
                 <td></td>
-                <td>
-                    <button type="button" id="set-full-range" class="btn btn-outline-light w-100 text-start">Ustaw pełny
-                        zakres</button>
-                </td>
+                <td><button type="button" id="set-full-range" class="btn btn-outline-light w-100 text-start">Ustaw pełny zakres</button></td>
                 <td></td>
-                <td>
-                    <button type="button" id="set-now" class="btn btn-outline-light w-100 text-start">Ustaw "do" na
-                        teraz</button>
-                </td>
+                <td><button type="button" id="set-now" class="btn btn-outline-light w-100 text-start">Ustaw "do" na teraz</button></td>
             </tr>
         </table>
     </form>
+
     <script>
         const fullRange = {
             start: "{{ full_range_start }}",
             end: "{{ full_range_end }}"
         };
-
-        document.getElementById("set-now").addEventListener("click", function () {
+        document.getElementById("set-now").addEventListener("click", () => {
             const now = new Date();
             const pad = n => String(n).padStart(2, "0");
-
-            const localISO = now.getFullYear() + "-" +
-                pad(now.getMonth() + 1) + "-" +
-                pad(now.getDate());
-
+            const localISO = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
             document.getElementById("end-time").value = localISO;
         });
-
-        document.getElementById("set-full-range").addEventListener("click", function () {
+        document.getElementById("set-full-range").addEventListener("click", () => {
             document.getElementById("start-time").value = fullRange.start;
             document.getElementById("end-time").value = fullRange.end;
         });
     </script>
+
     <hr>
 
-    <!-- JSON: Chart Data & Parameter Labels -->
     {{ chart_data|json_script:"chart-data" }}
     {{ parameters|json_script:"parameter-labels" }}
+    {{ visibilities|json_script:"parameter-visibilities" }}
     <script>
         const chartRange = {
             start: "{{ start_iso }}",
@@ -93,26 +66,26 @@
         };
     </script>
 
-    <!-- Chart container -->
     <div id="chart-area" class="mt-4"></div>
 
-    <!-- D3 & Chart rendering -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", () => {
             const chartData = JSON.parse(document.getElementById("chart-data").textContent);
             const parameterLabels = JSON.parse(document.getElementById("parameter-labels").textContent);
+            const visibilities = JSON.parse(document.getElementById("parameter-visibilities").textContent);
             const parseTime = d3.timeParse("%Y-%m-%d %H:%M:%S");
+            const chartRangeStart = parseTime(chartRange.start);
+            const chartRangeEnd = parseTime(chartRange.end);
 
             function getLabel(param) {
                 const p = parameterLabels.find(x => x.key === param);
                 return p ? p.label : param;
             }
 
-            const chartRangeStart = parseTime(chartRange.start);
-            const chartRangeEnd = parseTime(chartRange.end);
-
             Object.entries(chartData).forEach(([param, rawData]) => {
+                if (!visibilities[param]) return;
+
                 const container = d3.select("#chart-area")
                     .append("div")
                     .attr("class", "bg-body-tertiary p-2 rounded mt-4 pb-3 me-3 border")
@@ -144,20 +117,14 @@
                     .nice()
                     .range([height, 0]);
 
-                const xAxis = d3.axisBottom(x).ticks(5);
-
-                const yAxis = d3.axisLeft(y).ticks(5);
-
                 svg.append("g")
                     .attr("transform", `translate(0,${height})`)
-                    .call(xAxis)
-                    .selectAll("text")
-                    .style("fill", "#aaa");
+                    .call(d3.axisBottom(x).ticks(5))
+                    .selectAll("text").style("fill", "#aaa");
 
                 svg.append("g")
-                    .call(yAxis)
-                    .selectAll("text")
-                    .style("fill", "#aaa");
+                    .call(d3.axisLeft(y).ticks(5))
+                    .selectAll("text").style("fill", "#aaa");
 
                 if (data.length > 0) {
                     const line = d3.line()
@@ -179,17 +146,6 @@
                         .attr("fill", "#777")
                         .text("Brak Danych");
                 }
-                console.log("Chart X domain:", x.domain());
-                console.log("Data X extent:", d3.extent(data, d => d.x));
-                /*
-                wykres x domena: 20:00:45-22:06:48, dane x zakres: 20:05:45-20:06:48, linia na wykresie nadal się pojawia
-                przesunięcie zakresu końcowego o 1 minutę wcześniej:
-                wykres x domena: 20:00:45-22:05:48, dane x zakres: 20:05:45-20:05:45, linia na wykresie nagle znika
-
-                myślę, że może to być problem ze skalowaniem d3js, wyraźnie widzę, 
-                że zakres x stał się w zasadzie punktem w czasie i przestał obejmować zakres danych, 
-                gdy ustawiłem zakres końcowy dokładnie 2 godziny do przodu minus 1 minuta
-                */
             });
         });
     </script>

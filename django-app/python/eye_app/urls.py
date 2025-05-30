@@ -34,4 +34,5 @@ urlpatterns = [
     path('api/time', views.api_time, name='api_time'),
     path('room-actions/<int:room_id>/delete/<int:action_id>/', views.delete_action, name='delete_action'),
     path('room-actions/<int:room_id>/edit/<int:action_id>/', views.edit_action, name='edit_action'),
+    path('room-delete/<int:room_id>/', views.room_delete, name='room_delete'),
 ]

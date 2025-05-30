@@ -10,6 +10,10 @@
     <div class="position-absolute top-0 end-0 bg-body-secondary p-4 rounded z-1 text-end">
         <div class="px-4 pt-3 pb-2 bg-body-tertiary rounded border">
             <h1>{{ room.room_number }}</h1>
+            {% if last_seen %}
+            <span><small>Ostatnio widziany:</small></span>
+            <h5>{{ last_seen|date:"Y-m-d H:i:s" }}</h5>
+            {% endif %}
         </div>
     </div>
 

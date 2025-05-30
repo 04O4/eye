@@ -87,6 +87,35 @@ class RoomForm(forms.ModelForm):
             'description': 'Opis pokoju',
         }
         widgets = {
-            'description': forms.TextInput(attrs={'placeholder': 'Opis pokoju'}),
-            'room_number': forms.TextInput(attrs={'placeholder': 'np. A101'}),
+            'device_id': forms.Select(attrs={'class': 'form-select'}),
+            'room_number': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'np. A101'
+            }),
+            'floor': forms.NumberInput(attrs={'class': 'form-control'}),
+            'capacity': forms.NumberInput(attrs={'class': 'form-control'}),
+            'description': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Opis pokoju'
+            }),
+        }
+
+class CreateDeviceForm(forms.ModelForm):
+    class Meta:
+        model = SensorDevice
+        fields = ['device_uuid', 'key', 'description']  # pomijamy `ip`, bo ma default
+
+        labels = {
+            'device_uuid': 'UUID',
+            'key': 'Klucz',
+            'description': 'Opis (opcjonalny)',
+        }
+
+        widgets = {
+            'device_uuid': forms.TextInput(attrs={'class': 'form-control'}),
+            'key': forms.TextInput(attrs={'class': 'form-control'}),
+            'description': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Opis urządzenia'
+            }),
         }
