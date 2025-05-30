@@ -31,24 +31,24 @@ class Room(models.Model):
 
 
 class ens160(models.Model):
-    tvoc = models.IntegerField(verbose_name="tvoc")
-    eco2 = models.IntegerField(verbose_name="eco2")
-    aqi = models.IntegerField(verbose_name="aqi")
+    tvoc = models.FloatField(verbose_name="tvoc")
+    eco2 = models.FloatField(verbose_name="eco2")
+    aqi = models.FloatField(verbose_name="aqi")
 
 
 class gy906(models.Model):
-    temperature = models.IntegerField(verbose_name="temperature")
+    temperature = models.FloatField(verbose_name="temperature")
 
 
 class sen22396(models.Model):
-    co2 = models.IntegerField(verbose_name="co2")
-    humidity = models.IntegerField(verbose_name="humidity")
-    temperature = models.IntegerField(verbose_name="temperature")
+    co2 = models.FloatField(verbose_name="co2")
+    humidity = models.FloatField(verbose_name="humidity")
+    temperature = models.FloatField(verbose_name="temperature")
 
 
 class dht11(models.Model):
-    humidity = models.IntegerField(verbose_name="humidity")
-    temperature = models.IntegerField(verbose_name="temperature")
+    humidity = models.FloatField(verbose_name="humidity")
+    temperature = models.FloatField(verbose_name="temperature")
 
 
 class Measurement(models.Model):
@@ -102,59 +102,59 @@ class RoomQualities(models.Model):
     room = models.OneToOneField(Room, on_delete=models.CASCADE, related_name='quality')
 
     #5 range zły średni dobry średni2 zły2
-    max_bad_temp_otocz = models.FloatField(default=0)
-    min_mid_temp_otocz = models.FloatField(default=0)
-    max_mid_temp_otocz = models.FloatField(default=0)
-    min_good_temp_otocz = models.FloatField(default=0)
-    max_good_temp_otocz = models.FloatField(default=0)
-    min_mid2_temp_otocz = models.FloatField(default=0)
-    max_mid2_temp_otocz = models.FloatField(default=0)
-    min_bad2_temp_otocz = models.FloatField(default=0)
+    max_bad_temp_otocz = models.FloatField(default=0.0)
+    min_mid_temp_otocz = models.FloatField(default=0.0)
+    max_mid_temp_otocz = models.FloatField(default=0.0)
+    min_good_temp_otocz = models.FloatField(default=0.0)
+    max_good_temp_otocz = models.FloatField(default=0.0)
+    min_mid2_temp_otocz = models.FloatField(default=0.0)
+    max_mid2_temp_otocz = models.FloatField(default=0.0)
+    min_bad2_temp_otocz = models.FloatField(default=0.0)
     # -inf maxbad minmid maxmid mingood maxgood minmid2 maxmid2 minbad2 +inf
 
     #5 range zły średni dobry średni2 zły2
-    max_bad_temp_zbliz = models.FloatField(default=0)
-    min_mid_temp_zbliz = models.FloatField(default=0)
-    max_mid_temp_zbliz = models.FloatField(default=0)
-    min_good_temp_zbliz = models.FloatField(default=0)
-    max_good_temp_zbliz = models.FloatField(default=0)
-    min_mid2_temp_zbliz = models.FloatField(default=0)
-    max_mid2_temp_zbliz = models.FloatField(default=0)
-    min_bad2_temp_zbliz = models.FloatField(default=0)
+    max_bad_temp_zbliz = models.FloatField(default=0.0)
+    min_mid_temp_zbliz = models.FloatField(default=0.0)
+    max_mid_temp_zbliz = models.FloatField(default=0.0)
+    min_good_temp_zbliz = models.FloatField(default=0.0)
+    max_good_temp_zbliz = models.FloatField(default=0.0)
+    min_mid2_temp_zbliz = models.FloatField(default=0.0)
+    max_mid2_temp_zbliz = models.FloatField(default=0.0)
+    min_bad2_temp_zbliz = models.FloatField(default=0.0)
 
     #5 range zły średni dobry średni2 zły2
-    max_bad_wiglotnosc = models.FloatField(default=0)
-    min_mid_wiglotnosc = models.FloatField(default=0)
-    max_mid_wiglotnosc = models.FloatField(default=0)
-    min_good_wiglotnosc = models.FloatField(default=0)
-    max_good_wiglotnosc = models.FloatField(default=0)
-    min_mid2_wiglotnosc = models.FloatField(default=0)
-    max_mid2_wiglotnosc = models.FloatField(default=0)
-    min_bad2_wiglotnosc = models.FloatField(default=0)
+    max_bad_wiglotnosc = models.FloatField(default=0.0)
+    min_mid_wiglotnosc = models.FloatField(default=0.0)
+    max_mid_wiglotnosc = models.FloatField(default=0.0)
+    min_good_wiglotnosc = models.FloatField(default=0.0)
+    max_good_wiglotnosc = models.FloatField(default=0.0)
+    min_mid2_wiglotnosc = models.FloatField(default=0.0)
+    max_mid2_wiglotnosc = models.FloatField(default=0.0)
+    min_bad2_wiglotnosc = models.FloatField(default=0.0)
 
     #3 lower is better
-    max_good_co2 = models.FloatField(default=0)
-    min_mid_co2 = models.FloatField(default=0)
-    max_mid_co2 = models.FloatField(default=0)
-    min_bad_co2 = models.FloatField(default=0)
+    max_good_co2 = models.FloatField(default=0.0)
+    min_mid_co2 = models.FloatField(default=0.0)
+    max_mid_co2 = models.FloatField(default=0.0)
+    min_bad_co2 = models.FloatField(default=0.0)
 
     #3 lower is better
-    max_good_tvoc = models.FloatField(default=0)
-    min_mid_tvoc = models.FloatField(default=0)
-    max_mid_tvoc = models.FloatField(default=0)
-    min_bad_tvoc = models.FloatField(default=0)
+    max_good_tvoc = models.FloatField(default=0.0)
+    min_mid_tvoc = models.FloatField(default=0.0)
+    max_mid_tvoc = models.FloatField(default=0.0)
+    min_bad_tvoc = models.FloatField(default=0.0)
 
     #3 lower is better
-    max_good_eco2 = models.FloatField(default=0)
-    min_mid_eco2 = models.FloatField(default=0)
-    max_mid_eco2 = models.FloatField(default=0)
-    min_bad_eco2 = models.FloatField(default=0)
+    max_good_eco2 = models.FloatField(default=0.0)
+    min_mid_eco2 = models.FloatField(default=0.0)
+    max_mid_eco2 = models.FloatField(default=0.0)
+    min_bad_eco2 = models.FloatField(default=0.0)
 
     #3 lower is better
-    max_good_aqi = models.FloatField(default=0)
-    min_mid_aqi = models.FloatField(default=0)
-    max_mid_aqi = models.FloatField(default=0)
-    min_bad_aqi = models.FloatField(default=0)
+    max_good_aqi = models.FloatField(default=0.0)
+    min_mid_aqi = models.FloatField(default=0.0)
+    max_mid_aqi = models.FloatField(default=0.0)
+    min_bad_aqi = models.FloatField(default=0.0)
 
 class RoomActions(models.Model):
     PARAMETER_CHOICES = [
