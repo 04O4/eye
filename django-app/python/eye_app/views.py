@@ -860,19 +860,19 @@ def add_sensors_data(device,sensors,time_epoch):
 
         if name == "ens160":
             ens160_instance = ens160.objects.create(
-                aqi=int(readings.get("aqi", 0)),
-                tvoc=int(readings.get("tvoc", 0)),
-                eco2=int(readings.get("eco2", 0))
+                aqi=float(readings.get("aqi", 0)),
+                tvoc=float(readings.get("tvoc", 0)),
+                eco2=float(readings.get("eco2", 0))
             )
         elif name == "sen22396":
             sen22396_instance = sen22396.objects.create(
-                co2=int(readings.get("co2", 0)),
-                temperature=int(readings.get("temperature", 0)),
-                humidity=int(readings.get("humidity", 0))
+                co2=float(readings.get("co2", 0)),
+                temperature=float(readings.get("temperature", 0)),
+                humidity=float(readings.get("humidity", 0))
             )
         elif name == "mlx90614":
             gy906_instance = gy906.objects.create(
-                temperature=int(readings.get("object_temperature", 0))
+                temperature=float(readings.get("object_temperature", 0))
             )
 
 
