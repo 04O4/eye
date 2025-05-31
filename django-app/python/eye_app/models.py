@@ -53,7 +53,7 @@ class dht11(models.Model):
 
 class Measurement(models.Model):
     dev_id = models.ForeignKey(SensorDevice, on_delete=models.CASCADE, related_name="Dev_ID")
-    timestamp = models.DateTimeField(default=timezone.now)
+    timestamp = models.DateTimeField()
     ens160 = models.ForeignKey(ens160, on_delete=models.SET_NULL, null=True)
     gy906 = models.ForeignKey(gy906, on_delete=models.SET_NULL, null=True)
     sen22396 = models.ForeignKey(sen22396, on_delete=models.SET_NULL, null=True)
