@@ -922,9 +922,7 @@ def add_sensors_data(device, sensors, time_epoch):
             )
 
     timestamp_seconds = time_epoch / 1000.0
-    timestamp = datetime.fromtimestamp(timestamp_seconds).replace(tzinfo=None)
-    timestamp = timestamp.replace(tzinfo=None)
-
+    timestamp = datetime.fromtimestamp(timestamp_seconds, tz=pytz.UTC)
     print(f"Original epoch_ms: {time_epoch}")
     print(f"Converted timestamp (naive): {timestamp}")
 
