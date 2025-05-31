@@ -895,7 +895,7 @@ def check_if_dev_is_in_db(data,time_epoch):
     except SensorDevice.DoesNotExist:
         return JsonResponse({"error": "There is no such a device in db"}, status=400)
 
-def add_sensors_data(device,sensors,time_epoch):
+def add_sensors_data(device, sensors, time_epoch):
     ens160_instance = None
     gy906_instance = None
     sen22396_instance = None
@@ -921,16 +921,11 @@ def add_sensors_data(device,sensors,time_epoch):
                 temperature=float(readings.get("object_temperature", 0))
             )
 
-
     timestamp_seconds = time_epoch / 1000.0
+    timestamp = datetime.fromtimestamp(timestamp_seconds)
 
-    naive_datetime = datetime.fromtimestamp(timestamp_seconds)
-    timestamp = pytz.utc.localize(naive_datetime)
-
-        # Debug - wyświetl timestamp
     print(f"Original epoch_ms: {time_epoch}")
-    print(f"Converted timestamp: {timestamp}")
-
+    print(f"Converted timestamp (naive): {timestamp}")
 
     Measurement.objects.create(
         dev_id=device,
