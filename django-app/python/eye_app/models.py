@@ -174,7 +174,7 @@ class RoomActions(models.Model):
     min = models.FloatField()
     max = models.FloatField()
     url = models.URLField()
-    port = models.PositiveIntegerField()
+  
 
     def __str__(self):
         return self.custom_name or self.get_parameter_display()

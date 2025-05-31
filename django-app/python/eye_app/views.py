@@ -20,6 +20,7 @@ import json
 import pytz
 from django.db.models import Min, Max
 from django.utils.dateparse import parse_datetime
+import requests
 
 # - - permissions
 
@@ -957,6 +958,59 @@ def api_post(request):
         return "Invalid JSON", 400
     return JsonResponse({}, status=200)
 
+def proccess_room_action(device, sensors):
+    rooms = Room.objects.filter(device_id=device)
+    def get_sens_val(sens_name, reading_name):
+        value = -1.0
+        for sensor in sensors:
+            name = sensor.get("name")
+            readings = sensor.get("readings", {})
+            if name == sens_name:
+                value = float(readings.get(reading_name, 0))
+                return value
+
+    def http_post(room, action, value):
+        json_body = {
+            "room_number": room.room_number,
+            "action_parameter": action.parameter,
+            "action_name": action.custom_name,
+            "action_value": value
+        }
+        try:
+            response = requests.post(action.url, json=json_body)
+            print(response)
+            return JsonResponse({
+                "sent": custom_data,
+                "status_code": response.status_code,
+                "response": response.json() if response.headers.get("content-type") == "application/json" else response.text
+            })
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
+
+    for room in rooms:
+        actions = RoomActions.objects.filter(room=room)
+        for action in actions:
+            value = None
+            if action.parameter == "temperature_ambient":
+                value = get_sens_val("sen22396", "temperature")
+            elif action.parameter == "temperature_close":
+                value = get_sens_val("mlx90614", "object_temperature")
+            elif action.parameter == "humidity":
+                value = get_sens_val("sen22396", "humidity")
+            elif action.parameter == "co2":
+                value = get_sens_val("sen22396", "co2")
+            elif action.parameter == "tvoc":
+                value = get_sens_val("ens160", "tvoc")
+            elif action.parameter == "eco2":
+                value = get_sens_val("ens160", "eco2")
+            elif action.parameter == "aqi":
+                value = get_sens_val("ens160", "aqi")
+            else:
+                continue  
+       
+            if action.min <= value <= action.max:
+                print(http_post(room, action, value))
+    
 @csrf_exempt
 def api_post_encrypted(request):
     body = request.body.decode('utf-8') if request.body else "{}"
@@ -985,7 +1039,10 @@ def api_post_encrypted(request):
         except Exception as e:
             return JsonResponse({"error": f"Błąd przy zapisie danych: {str(e)}"}, status=500)
 
-
+        try:
+            proccess_room_action(device, sensors)
+        except Exception as e:
+            print( f"Problem z post do zewn. serwera: {str(e)}")
 
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
@@ -995,7 +1052,6 @@ def api_post_encrypted(request):
 
 
     return JsonResponse({}, status=200)
-
 
 
 @csrf_exempt

@@ -53,10 +53,7 @@
                             <label for="id_url" class="form-label">URL</label>
                             {{ form.url }}
                         </div>
-                        <div class="mb-3">
-                            <label for="id_port" class="form-label">Port</label>
-                            {{ form.port }}
-                        </div>
+                        
                     </div>
                     <div class="modal-footer">
                         <button type="submit" class="btn btn-light">
@@ -83,7 +80,6 @@
                     <th>Typ Pomiaru</th>
                     <th>Min - Max</th>
                     <th>URL</th>
-                    <th>Port</th>
                     <th>Akcja</th>
                 </tr>
             </thead>
@@ -94,7 +90,6 @@
                     <td>{{ action.custom_name|default:action.get_parameter_display }}</td>
                     <td>{{ action.min }} - {{ action.max }}</td>
                     <td>{{ action.url }}</td>
-                    <td>{{ action.port }}</td>
                     <td>
                         <div class="btn-group btn-group-sm" role="group">
                             <a href="{% url 'edit_action' room.id action.id %}" class="btn btn-primary">Edytuj</a>
