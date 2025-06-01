@@ -309,97 +309,6 @@ def parse_date_range(start_str, end_str):
         return None, None
 
 @login_required
-def room_advanced(request, room_id):
-    room = get_object_or_404(Room, pk=room_id)
-
-    access = Access.objects.filter(room=room, user=request.user).first()
-    if not (request.user.is_staff or (access and access.has_read_access)):
-        return render(request, 'eye_app/no_permission.html', {'room': room})
-
-    visibilities = {
-        pv.parameter: pv.visible
-        for pv in ParameterVisibility.objects.filter(room=room)
-    }
-
-    timestamp_range = Measurement.objects.filter(dev_id=room.device_id).aggregate(
-        earliest=Min("timestamp"),
-        latest=Max("timestamp")
-    )
-    fallback_now = datetime.now()
-    earliest = timestamp_range["earliest"] or fallback_now
-    latest = timestamp_range["latest"] or fallback_now
-
-    start_str = request.GET.get("start")
-    end_str = request.GET.get("end")
-
-    if start_str and end_str:
-        parsed = parse_date_range(start_str, end_str)
-        if parsed[0] and parsed[1]:
-            start, end = parsed
-        else:
-            start = datetime.combine(earliest.date(), dtime.min)
-            end = datetime.combine(latest.date(), dtime.max)
-    else:
-        start = datetime.combine(earliest.date(), dtime.min)
-        end = datetime.combine(latest.date(), dtime.max)
-
-    measurements = (
-        Measurement.objects
-        .filter(dev_id=room.device_id, timestamp__range=(start, end))
-        .order_by('timestamp')
-        .select_related('sen22396', 'ens160', 'gy906', 'dht11')
-    )
-
-    def extract_series(ms, accessor):
-        result = []
-        for m in ms:
-            try:
-                val = accessor(m)
-                if val is not None:
-                    result.append({
-                        "x": m.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
-                        "y": val
-                    })
-            except:
-                continue
-        return result
-
-    chart_data = {
-        "temperature_ambient": extract_series(measurements, lambda m: m.sen22396.temperature if m.sen22396 else None),
-        "humidity": extract_series(measurements, lambda m: m.sen22396.humidity if m.sen22396 else None),
-        "co2": extract_series(measurements, lambda m: m.sen22396.co2 if m.sen22396 else None),
-        "temperature_close": extract_series(measurements, lambda m: m.gy906.temperature if m.gy906 else None),
-        "tvoc": extract_series(measurements, lambda m: m.ens160.tvoc if m.ens160 else None),
-        "eco2": extract_series(measurements, lambda m: m.ens160.eco2 if m.ens160 else None),
-        "aqi": extract_series(measurements, lambda m: m.ens160.aqi if m.ens160 else None),
-    }
-
-    parameters = [
-        {"key": "temperature_ambient", "label": "Temperatura (otoczenie)"},
-        {"key": "temperature_close", "label": "Temperatura (zbliżenie)"},
-        {"key": "humidity", "label": "Wilgotność"},
-        {"key": "co2", "label": "CO₂"},
-        {"key": "tvoc", "label": "TVOC"},
-        {"key": "eco2", "label": "eCO₂"},
-        {"key": "aqi", "label": "Jakość powietrza (AQI)"},
-    ]
-
-    return render(request, 'eye_app/room-advanced.html', {
-        "room": room,
-        "visibilities": visibilities,
-        "user_access": access,
-        "chart_data": chart_data,
-        "parameters": parameters,
-        "start": start.strftime('%Y-%m-%d'),
-        "end": end.strftime('%Y-%m-%d'),
-        "start_iso": start.strftime('%Y-%m-%d %H:%M:%S'),
-        "end_iso": end.strftime('%Y-%m-%d %H:%M:%S'),
-        "full_range_start": earliest.strftime('%Y-%m-%d'),
-        "full_range_end": latest.strftime('%Y-%m-%d'),
-        "last_seen": room.device_id.last_seen if room.device_id else None  # ⬅️ dodane
-    })
-
-@login_required
 def room_details(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
 
@@ -620,7 +529,7 @@ def room_overall(request, room_id):
             'user_access': user_access
         })
 
-    visibility = {
+    visibilities = {
         v.parameter: v.visible for v in ParameterVisibility.objects.filter(room=room)
     }
 
@@ -694,13 +603,213 @@ def room_overall(request, room_id):
         }),
     }
 
+    parameters = [
+        {"key": "temperature_ambient", "label": "Temperatura (otoczenie)", "unit": "°C"},
+        {"key": "temperature_close", "label": "Temperatura (zbliżenie)", "unit": "°C"},
+        {"key": "humidity", "label": "Wilgotność", "unit": "%"},
+        {"key": "co2", "label": "CO₂", "unit": "ppm"},
+        {"key": "tvoc", "label": "TVOC", "unit": "ppb"},
+        {"key": "eco2", "label": "eCO₂", "unit": "ppm"},
+        {"key": "aqi", "label": "Jakość Powietrza (AQI)", "unit": ""},
+    ]
+
     return render(request, 'eye_app/room-overall.html', {
         'room': room,
-        'visibilities': visibility,
+        'visibilities': visibilities,
+        'parameters': parameters,
         'values': values,
         'qualities': qualities,
         'user_access': user_access,
         'last_seen': room.device_id.last_seen if room.device_id else None  # ⬅️ dodane
+    })
+
+@login_required
+def room_advanced(request, room_id):
+    room = get_object_or_404(Room, pk=room_id)
+
+    access = Access.objects.filter(room=room, user=request.user).first()
+    if not (request.user.is_staff or (access and access.has_read_access)):
+        return render(request, 'eye_app/no_permission.html', {'room': room})
+
+    visibilities = {
+        pv.parameter: pv.visible
+        for pv in ParameterVisibility.objects.filter(room=room)
+    }
+
+    timestamp_range = Measurement.objects.filter(dev_id=room.device_id).aggregate(
+        earliest=Min("timestamp"),
+        latest=Max("timestamp")
+    )
+    fallback_now = datetime.now()
+    earliest = timestamp_range["earliest"] or fallback_now
+    latest = timestamp_range["latest"] or fallback_now
+
+    start_str = request.GET.get("start")
+    end_str = request.GET.get("end")
+
+    if start_str and end_str:
+        parsed = parse_date_range(start_str, end_str)
+        if parsed[0] and parsed[1]:
+            start, end = parsed
+        else:
+            start = datetime.combine(earliest.date(), dtime.min)
+            end = datetime.combine(latest.date(), dtime.max)
+    else:
+        start = datetime.combine(earliest.date(), dtime.min)
+        end = datetime.combine(latest.date(), dtime.max)
+
+    measurements = (
+        Measurement.objects
+        .filter(dev_id=room.device_id, timestamp__range=(start, end))
+        .order_by('timestamp')
+        .select_related('sen22396', 'ens160', 'gy906', 'dht11')
+    )
+
+    def extract_series(ms, accessor):
+        result = []
+        for m in ms:
+            try:
+                val = accessor(m)
+                if val is not None:
+                    result.append({
+                        "x": m.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
+                        "y": val
+                    })
+            except:
+                continue
+        return result
+
+    chart_data = {
+        "temperature_ambient": extract_series(measurements, lambda m: m.sen22396.temperature if m.sen22396 else None),
+        "humidity": extract_series(measurements, lambda m: m.sen22396.humidity if m.sen22396 else None),
+        "co2": extract_series(measurements, lambda m: m.sen22396.co2 if m.sen22396 else None),
+        "temperature_close": extract_series(measurements, lambda m: m.gy906.temperature if m.gy906 else None),
+        "tvoc": extract_series(measurements, lambda m: m.ens160.tvoc if m.ens160 else None),
+        "eco2": extract_series(measurements, lambda m: m.ens160.eco2 if m.ens160 else None),
+        "aqi": extract_series(measurements, lambda m: m.ens160.aqi if m.ens160 else None),
+    }
+
+    rq, _ = RoomQualities.objects.get_or_create(room=room)
+
+    qualities = {
+        "temperature_ambient": {
+            "max_bad": rq.max_bad_temp_otocz,
+            "max_mid": rq.max_mid_temp_otocz,
+            "max_good": rq.max_good_temp_otocz,
+            "max_mid2": rq.max_mid2_temp_otocz,
+            "min_bad2": rq.min_bad2_temp_otocz,
+        },
+        "temperature_close": {
+            "max_bad": rq.max_bad_temp_zbliz,
+            "max_mid": rq.max_mid_temp_zbliz,
+            "max_good": rq.max_good_temp_zbliz,
+            "max_mid2": rq.max_mid2_temp_zbliz,
+            "min_bad2": rq.min_bad2_temp_zbliz,
+        },
+        "humidity": {
+            "max_bad": rq.max_bad_wiglotnosc,
+            "max_mid": rq.max_mid_wiglotnosc,
+            "max_good": rq.max_good_wiglotnosc,
+            "max_mid2": rq.max_mid2_wiglotnosc,
+            "min_bad2": rq.min_bad2_wiglotnosc,
+        },
+        "co2": {
+            "max_good": rq.max_good_co2,
+            "min_mid": rq.min_mid_co2,
+            "max_mid": rq.max_mid_co2,
+            "min_bad": rq.min_bad_co2,
+        },
+        "tvoc": {
+            "max_good": rq.max_good_tvoc,
+            "min_mid": rq.min_mid_tvoc,
+            "max_mid": rq.max_mid_tvoc,
+            "min_bad": rq.min_bad_tvoc,
+        },
+        "eco2": {
+            "max_good": rq.max_good_eco2,
+            "min_mid": rq.min_mid_eco2,
+            "max_mid": rq.max_mid_eco2,
+            "min_bad": rq.min_bad_eco2,
+        },
+        "aqi": {
+            "max_good": rq.max_good_aqi,
+            "min_mid": rq.min_mid_aqi,
+            "max_mid": rq.max_mid_aqi,
+            "min_bad": rq.min_bad_aqi,
+        },
+    }
+
+    quality_functions = {
+        "temperature_ambient": get_long_quality,
+        "temperature_close": get_long_quality,
+        "humidity": get_long_quality,
+        "co2": get_short_quality,
+        "tvoc": get_short_quality,
+        "eco2": get_short_quality,
+        "aqi": get_short_quality,
+    }
+
+    chart_stats = {}
+
+    for key in chart_data:
+        values = chart_data[key]
+
+        if not values:
+            chart_stats[key] = {
+                "latest": None,
+                "min": None,
+                "max": None,
+            }
+            continue
+
+        latest_point = max(values, key=lambda d: d["x"])
+        min_point = min(values, key=lambda d: d["y"])
+        max_point = max(values, key=lambda d: d["y"])
+        threshold = qualities.get(key)
+        quality_fn = quality_functions.get(key)
+
+        chart_stats[key] = {
+            "latest": {
+                "value": latest_point["y"],
+                "timestamp": latest_point["x"],
+                "quality": quality_fn(latest_point["y"], threshold) if threshold and quality_fn else None
+            },
+            "min": {
+                "value": min_point["y"],
+                "timestamp": min_point["x"],
+                "quality": quality_fn(min_point["y"], threshold) if threshold and quality_fn else None
+            },
+            "max": {
+                "value": max_point["y"],
+                "timestamp": max_point["x"],
+                "quality": quality_fn(max_point["y"], threshold) if threshold and quality_fn else None
+            },
+        }
+
+    parameters = [
+        {"key": "temperature_ambient", "label": "Temperatura (otoczenie)", "unit": "°C"},
+        {"key": "temperature_close", "label": "Temperatura (zbliżenie)", "unit": "°C"},
+        {"key": "humidity", "label": "Wilgotność", "unit": "%"},
+        {"key": "co2", "label": "CO₂", "unit": "ppm"},
+        {"key": "tvoc", "label": "TVOC", "unit": "ppb"},
+        {"key": "eco2", "label": "eCO₂", "unit": "ppm"},
+        {"key": "aqi", "label": "Jakość powietrza (AQI)", "unit": ""},
+    ]
+
+    return render(request, 'eye_app/room-advanced.html', {
+        "room": room,
+        "visibilities": visibilities,
+        "user_access": access,
+        "chart_data": chart_data,
+        "parameters": parameters,
+        "chart_stats": chart_stats,
+        "start": start.strftime('%Y-%m-%d'),
+        "end": end.strftime('%Y-%m-%d'),
+        "start_iso": start.strftime('%Y-%m-%d %H:%M:%S'),
+        "end_iso": end.strftime('%Y-%m-%d %H:%M:%S'),
+        "full_range_start": earliest.strftime('%Y-%m-%d'),
+        "full_range_end": latest.strftime('%Y-%m-%d'),
+        "last_seen": room.device_id.last_seen if room.device_id else None  # ⬅️ dodane
     })
 
 @login_required

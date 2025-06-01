@@ -1,6 +1,8 @@
 {% extends 'eye_app/base.html' %}
 {% block side_panel %} {% include 'eye_app/side_panel.html' %} {% endblock %}
 {% block main %}
+{% load extra_filters %}
+
 
 <div class="col position-relative bg-body-secondary rounded me-4 p-4">
 
@@ -34,75 +36,21 @@
                 </tr>
                 {% endif %}
 
-                {% if visibilities.temperature_ambient %}
+                {% for param in parameters %}
+                {% with key=param.key %}
+                {% if visibilities|get_item:key %}
+                {% with quality=qualities|get_item:key %}
                 <tr>
-                    <td>Temperatura (otoczenie)</td>
-                    <td class="{{ qualities.temperature_ambient.1 }}">
-                        {{ qualities.temperature_ambient.0 }} <span class="bi {{ qualities.temperature_ambient.2 }}"></span>
+                    <td>{{ param.label }}</td>
+                    <td class="{{ quality.1 }}">
+                        {{ quality.0 }} <span class="bi {{ quality.2 }}"></span>
                     </td>
-                    <td>{{ values.temperature_ambient|default:"Brak danych" }} °C</td>
+                    <td>{{ values|get_item:key|default:"Brak danych" }} {{ param.unit }}</td>
                 </tr>
+                {% endwith %}
                 {% endif %}
-
-                {% if visibilities.temperature_close %}
-                <tr>
-                    <td>Temperatura (zbliżenie)</td>
-                    <td class="{{ qualities.temperature_close.1 }}">
-                        {{ qualities.temperature_close.0 }} <span class="bi {{ qualities.temperature_close.2 }}"></span>
-                    </td>
-                    <td>{{ values.temperature_close|default:"Brak danych" }} °C</td>
-                </tr>
-                {% endif %}
-
-                {% if visibilities.humidity %}
-                <tr>
-                    <td>Wilgotność</td>
-                    <td class="{{ qualities.humidity.1 }}">
-                        {{ qualities.humidity.0 }} <span class="bi {{ qualities.humidity.2 }}"></span>
-                    </td>
-                    <td>{{ values.humidity|default:"Brak danych" }} %</td>
-                </tr>
-                {% endif %}
-
-                {% if visibilities.co2 %}
-                <tr>
-                    <td>CO₂</td>
-                    <td class="{{ qualities.co2.1 }}">
-                        {{ qualities.co2.0 }} <span class="bi {{ qualities.co2.2 }}"></span>
-                    </td>
-                    <td>{{ values.co2|default:"Brak danych" }} ppm</td>
-                </tr>
-                {% endif %}
-
-                {% if visibilities.tvoc %}
-                <tr>
-                    <td>TVOC</td>
-                    <td class="{{ qualities.tvoc.1 }}">
-                        {{ qualities.tvoc.0 }} <span class="bi {{ qualities.tvoc.2 }}"></span>
-                    </td>
-                    <td>{{ values.tvoc|default:"Brak danych" }} ppb</td>
-                </tr>
-                {% endif %}
-
-                {% if visibilities.eco2 %}
-                <tr>
-                    <td>eCO₂</td>
-                    <td class="{{ qualities.eco2.1 }}">
-                        {{ qualities.eco2.0 }} <span class="bi {{ qualities.eco2.2 }}"></span>
-                    </td>
-                    <td>{{ values.eco2|default:"Brak danych" }} ppm</td>
-                </tr>
-                {% endif %}
-
-                {% if visibilities.aqi %}
-                <tr>
-                    <td>Jakość Powietrza (AQI)</td>
-                    <td class="{{ qualities.aqi.1 }}">
-                        {{ qualities.aqi.0 }} <span class="bi {{ qualities.aqi.2 }}"></span>
-                    </td>
-                    <td>{{ values.aqi|default:"Brak danych" }}</td>
-                </tr>
-                {% endif %}
+                {% endwith %}
+                {% endfor %}
 
             </tbody>
         </table>

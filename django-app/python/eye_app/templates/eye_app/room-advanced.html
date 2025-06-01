@@ -1,6 +1,7 @@
 {% extends 'eye_app/base.html' %}
 {% block side_panel %} {% include 'eye_app/side_panel.html' %} {% endblock %}
 {% block main %}
+{% load extra_filters %}
 
 <div class="col position-relative bg-body-secondary rounded me-4 p-4">
 
@@ -30,9 +31,11 @@
             </tr>
             <tr>
                 <td></td>
-                <td><button type="button" id="set-full-range" class="btn btn-outline-light w-100 text-start">Ustaw pełny zakres</button></td>
+                <td><button type="button" id="set-full-range" class="btn btn-outline-light w-100 text-start">Ustaw pełny
+                        zakres</button></td>
                 <td></td>
-                <td><button type="button" id="set-now" class="btn btn-outline-light w-100 text-start">Ustaw "do" na teraz</button></td>
+                <td><button type="button" id="set-now" class="btn btn-outline-light w-100 text-start">Ustaw "do" na
+                        teraz</button></td>
             </tr>
         </table>
     </form>
@@ -66,7 +69,24 @@
         };
     </script>
 
-    <div id="chart-area" class="mt-4"></div>
+    <div id="chart-area" class="mt-4">
+        {% for param in parameters %}
+        {% with key=param.key %}
+        {% if visibilities|get_item:key %}
+        {% with stat=chart_stats|get_item:param.key %}
+        <div class="bg-body-tertiary p-2 rounded mt-4 pb-3 me-3 border" style="display: inline-block;">
+            <h5>{{ param.label }}</h5>
+            <div>Obecnie: <span class="{{ stat.latest.quality.1 }}">{{ stat.latest.value }} {{ param.unit }}</span></div>
+            <div id="chart-{{ key }}"></div>
+            <div>Min: <span class="{{ stat.min.quality.1 }}">{{ stat.min.value }} {{ param.unit }}</span> ({{ stat.min.timestamp }})</div>
+            <div>Max: <span class="{{ stat.min.quality.1 }}">{{ stat.max.value }} {{ param.unit }}</span> ({{ stat.max.timestamp }})</div>
+        </div>
+        {% endwith %}
+        {% endif %}
+        {% endwith %}
+        {% endfor %}
+    </div>
+
 
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script>
@@ -86,12 +106,8 @@
             Object.entries(chartData).forEach(([param, rawData]) => {
                 if (!visibilities[param]) return;
 
-                const container = d3.select("#chart-area")
-                    .append("div")
-                    .attr("class", "bg-body-tertiary p-2 rounded mt-4 pb-3 me-3 border")
-                    .style("display", "inline-block");
-
-                container.append("h5").text(getLabel(param) + ":");
+                const container = d3.select(`#chart-${param}`);
+                if (!container.node()) return;
 
                 const margin = { top: 10, right: 20, bottom: 30, left: 40 },
                     width = 500 - margin.left - margin.right,
@@ -112,8 +128,13 @@
                     .domain([chartRangeStart, chartRangeEnd])
                     .range([0, width]);
 
+                const yValues = data.map(d => d.y);
+                const yMin = d3.min(yValues);
+                const yMax = d3.max(yValues);
+                const yRange = yMax - yMin || 1;  // avoid division by zero
+
                 const y = d3.scaleLinear()
-                    .domain(d3.extent(data, d => d.y) || [0, 1])
+                    .domain([yMin - 0.1 * yRange, yMax + 0.1 * yRange])
                     .nice()
                     .range([height, 0]);
 
@@ -147,6 +168,7 @@
                         .text("Brak Danych");
                 }
             });
+
         });
     </script>
 
