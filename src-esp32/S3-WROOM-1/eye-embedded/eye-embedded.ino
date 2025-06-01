@@ -320,11 +320,13 @@ void loop_core1(void *pvParameters) {
           {
           Serial.println("( YOU DON'T HAVE A KEY )");
           }
+          else{
             String json_to_encrypt = make_json_encrypted_to_send(read_sensors_as_json());
             String encrypted_json_new = encrypt_json(json_to_encrypt);
             String pref = add_encrypt_prefix_json("post",encrypted_json_new);
             // Serial.println(pref);
             send_json_post_request(API_ENCRYPTED_URL,pref);
+          }
         }
       }
       }

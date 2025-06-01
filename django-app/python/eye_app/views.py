@@ -24,7 +24,7 @@ import requests
 
 # - - permissions
 
-hex_key = "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd"
+# hex_key = "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd"
 
 def check_view_permission(request, room_id):
     room = get_object_or_404(Room, pk=room_id)
@@ -1055,17 +1055,6 @@ def api_time(request):
     print(response_data)
     return JsonResponse(response_data)
 
-@csrf_exempt
-def api_post(request):
-    body = request.body.decode('utf-8') if request.body else "{}"
-
-    try:
-        data = json.loads(body)
-        print(f"Parsed JSON:\n{data}")
-
-    except json.JSONDecodeError:
-        return "Invalid JSON", 400
-    return JsonResponse({}, status=200)
 
 def proccess_room_action(device, sensors):
     rooms = Room.objects.filter(device_id=device)
@@ -1119,6 +1108,33 @@ def proccess_room_action(device, sensors):
        
             if action.min <= value <= action.max:
                 print(http_post(room, action, value))
+
+
+@csrf_exempt
+def api_post(request):
+    body = request.body.decode('utf-8') if request.body else "{}"
+
+    try:
+        data = json.loads(body)
+
+        time_epoch = data.get("time_epoch")
+        device = check_if_dev_is_in_db(data,time_epoch)
+
+        sensors = data.get("data",{}).get("sensors",[])
+        try:
+            add_sensors_data(device, sensors, time_epoch)
+        except Exception as e:
+            return JsonResponse({"error": f"Błąd przy zapisie danych: {str(e)}"}, status=500)
+
+        try:
+            proccess_room_action(device, sensors)
+        except Exception as e:
+            print(f"Problem z post do zewn. serwera: {str(e)}")
+
+        print(f"Parsed JSON:\n{data}")
+    except json.JSONDecodeError:
+        return "Invalid JSON", 400
+    return JsonResponse({}, status=200)
     
 @csrf_exempt
 def api_post_encrypted(request):
@@ -1126,6 +1142,16 @@ def api_post_encrypted(request):
     print(body)
     try:
         data = json.loads(body)
+        dev_uuid = data.get("dev_uuid")
+        if not dev_uuid:
+            return JsonResponse({"error": "Brak dev_uuid"}, status=400)
+
+        try:
+            device_obj = SensorDevice.objects.get(device_uuid=dev_uuid)
+        except SensorDevice.DoesNotExist:
+            return JsonResponse({"error": "Nie znaleziono urządzenia"}, status=404)
+
+        hex_key = device_obj.key
         key = bytes.fromhex(hex_key)
 
         time_epoch = data.get("time_epoch")
