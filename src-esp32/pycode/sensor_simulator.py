@@ -9,7 +9,7 @@ DEV_MAC = "00:11:22:33:44:55"
 # Stałe do symulacji czasu
 START_TIME_MS = int(time.time() * 1000)  # lub zastąp konkretną wartością w ms
 STEP_MS = 30 * 60 * 1000  # 30 minut w milisekundach
-TOTAL_ITERATIONS = 200 * 24 * 2  # 7 dni, co 30 minut = 336 iteracji
+TOTAL_ITERATIONS = 7 * 24 * 12  # 7 dni, co 30 minut = 336 iteracji
 
 def generate_sensor_data(t):
     # sinusoidalne wartości dla różnych sensorów
