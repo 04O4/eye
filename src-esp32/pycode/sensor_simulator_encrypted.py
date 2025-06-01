@@ -35,7 +35,7 @@ def generate_sensor_data(t):
             }
         },
         {
-            "name": "gy906",
+            "name": "mlx90614",
             "readings": {
                 "temperature": round(math.sin(0.12 * t) * 2 + 21, 2),
             }
