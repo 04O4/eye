@@ -9,6 +9,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from datetime import datetime, time as dtime, timedelta, timezone
 from django.utils import timezone
 import time as pytime
+import threading
 from time import strftime, localtime
 import eye_app.models
 from .models import Room, SensorDevice, Measurement, ens160, gy906, sen22396, ParameterVisibility, Access, RoomQualities, RoomActions
@@ -21,7 +22,8 @@ import pytz
 from django.db.models import Min, Max
 from django.utils.dateparse import parse_datetime
 import requests
-
+from django.views.decorators.cache import never_cache
+from django.db import transaction
 # - - permissions
 
 # hex_key = "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd"
@@ -1005,6 +1007,7 @@ def check_if_dev_is_in_db(data,time_epoch):
     except SensorDevice.DoesNotExist:
         return JsonResponse({"error": "There is no such a device in db"}, status=400)
 
+@transaction.atomic
 def add_sensors_data(device, sensors, time_epoch):
     ens160_instance = None
     gy906_instance = None
@@ -1058,32 +1061,27 @@ def api_time(request):
 
 def proccess_room_action(device, sensors):
     rooms = Room.objects.filter(device_id=device)
-    def get_sens_val(sens_name, reading_name):
-        value = -1.0
-        for sensor in sensors:
-            name = sensor.get("name")
-            readings = sensor.get("readings", {})
-            if name == sens_name:
-                value = float(readings.get(reading_name, 0))
-                return value
 
-    def http_post(room, action, value):
-        json_body = {
-            "room_number": room.room_number,
-            "action_parameter": action.parameter,
-            "action_name": action.custom_name,
-            "action_value": value
-        }
-        try:
-            response = requests.post(action.url, json=json_body)
-            print(response)
-            return JsonResponse({
-                "sent": custom_data,
-                "status_code": response.status_code,
-                "response": response.json() if response.headers.get("content-type") == "application/json" else response.text
-            })
-        except Exception as e:
-            return JsonResponse({"error": str(e)}, status=500)
+    def get_sens_val(sens_name, reading_name):
+        for sensor in sensors:
+            if sensor.get("name") == sens_name:
+                return float(sensor.get("readings", {}).get(reading_name, 0))
+        return -1.0
+
+    def http_post_async(room, action, value):
+        def task():
+            json_body = {
+                "room_number": room.room_number,
+                "action_parameter": action.parameter,
+                "action_name": action.custom_name,
+                "action_value": value
+            }
+            try:
+                response = requests.post(action.url, json=json_body, timeout=3)
+                print(f"[HTTP POST] Sent to {action.url} | Status: {response.status_code}")
+            except Exception as e:
+                print(f"[HTTP POST ERROR] {e}")
+        threading.Thread(target=task).start()
 
     for room in rooms:
         actions = RoomActions.objects.filter(room=room)
@@ -1104,10 +1102,10 @@ def proccess_room_action(device, sensors):
             elif action.parameter == "aqi":
                 value = get_sens_val("ens160", "aqi")
             else:
-                continue  
-       
+                continue
+
             if action.min <= value <= action.max:
-                print(http_post(room, action, value))
+                http_post_async(room, action, value)
 
 
 @csrf_exempt
@@ -1121,16 +1119,8 @@ def api_post(request):
         device = check_if_dev_is_in_db(data,time_epoch)
 
         sensors = data.get("data",{}).get("sensors",[])
-        try:
-            add_sensors_data(device, sensors, time_epoch)
-        except Exception as e:
-            return JsonResponse({"error": f"Błąd przy zapisie danych: {str(e)}"}, status=500)
-
-        try:
-            proccess_room_action(device, sensors)
-        except Exception as e:
-            print(f"Problem z post do zewn. serwera: {str(e)}")
-
+        add_sensors_data(device, sensors, time_epoch)
+        proccess_room_action(device, sensors)
         print(f"Parsed JSON:\n{data}")
     except json.JSONDecodeError:
         return "Invalid JSON", 400

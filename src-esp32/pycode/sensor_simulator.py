@@ -2,9 +2,14 @@ import requests
 import time
 import math
 
-URL = "http://127.0.0.1:5000/api/post"
-DEV_UUID = "b4fb22d81393662700da287f65c0b15"
+URL = "http://127.0.0.1:8000/api/post"
+DEV_UUID = "5b6d2f91b3e8d6cfc9a1be4fd3c2aa8e17f6a3b947ebd8c65b3f9d2484c7e12a"
 DEV_MAC = "00:11:22:33:44:55"
+
+# Stałe do symulacji czasu
+START_TIME_MS = int(time.time() * 1000)  # lub zastąp konkretną wartością w ms
+STEP_MS = 30 * 60 * 1000  # 30 minut w milisekundach
+TOTAL_ITERATIONS = 200 * 24 * 2  # 7 dni, co 30 minut = 336 iteracji
 
 def generate_sensor_data(t):
     # sinusoidalne wartości dla różnych sensorów
@@ -24,34 +29,43 @@ def generate_sensor_data(t):
             "humidity": round(math.sin(0.09 * t) * 3 + 45, 2)
         }
     }
-    return [ens160, sen22396]
+    gy906 = {
+        "name": "gy906",
+        "readings": {
+            "temperature": round(math.sin(0.12 * t) * 2 + 21, 2),
+        }
+    }
+    return [ens160, sen22396, gy906]
 
 def main():
     t = 0
-    try:
-        while True:
-            sensors = generate_sensor_data(t)
-            payload = {
-                "dev_uuid": DEV_UUID,
-                "dev_mac": DEV_MAC,
-                "dev_addr": "127.0.0.1",
-                "time_epoch": int(time.time() * 1000),  # unix timestamp
-                "command": "post",
-                "data": {
-                    "sensors": sensors
-                }
+    current_time_ms = START_TIME_MS
+
+    for i in range(TOTAL_ITERATIONS):
+        sensors = generate_sensor_data(t)
+        payload = {
+            "dev_uuid": DEV_UUID,
+            "dev_mac": DEV_MAC,
+            "dev_addr": "127.0.0.1",
+            "time_epoch": current_time_ms,
+            "command": "post",
+            "data": {
+                "sensors": sensors
             }
+        }
 
-            try:
-                res = requests.post(URL, json=payload)
-                print(f"[{t}] Sent JSON | Status: {res.status_code}")
-            except Exception as e:
-                print(f"Error: {e}")
+        try:
+            res = requests.post(URL, json=payload)
+            print(f"[{t}] Sent JSON | Time: {current_time_ms} | Status: {res.status_code}")
+        except Exception as e:
+            print(f"Error: {e}")
 
-            time.sleep(1)
-            t += 1
-    except KeyboardInterrupt:
-        print("Zakończono program.")
+        # Następna iteracja
+        current_time_ms += STEP_MS
+        t += 1
+        time.sleep(0.1)  # Krótkie opóźnienie dla testów, zamiast 1s
+
+    print("Zakończono generowanie danych dla 7 dni.")
 
 if __name__ == "__main__":
     main()
