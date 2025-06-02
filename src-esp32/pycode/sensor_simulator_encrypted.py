@@ -5,12 +5,12 @@ import json
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import pad
 
-URL = "http://127.0.0.1:8000/api/post_encrypted"
-DEV_UUID = "5ccd2f91b3e8d6cfc9a1be4fd3c2aa8e17f6a3b947ebd8c65b3f9d2484c7e12a"
+URL = "http://10.0.13.219:8000/api/post_encrypted"
+DEV_UUID = "0000000000000000000000000000000000000000000000000000000000000002"
 DEV_MAC = "00:11:22:33:44:55"
 DEV_ADDR = "10.0.13.215"
 
-AES_KEY = "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd"  # 64 znaki = 32 bajty
+AES_KEY = "0000000000000000000000000000000000000000000000000000000000000002"  # 64 znaki = 32 bajty
 
 START_TIME_MS = int(time.time() * 1000)
 STEP_MS = 30 * 60 * 1000
@@ -37,7 +37,7 @@ def generate_sensor_data(t):
         {
             "name": "mlx90614",
             "readings": {
-                "temperature": round(math.sin(0.12 * t) * 2 + 21, 2),
+                "object_temperature": round(math.sin(0.12 * t) * 2 + 21, 2),
             }
         }
     ]

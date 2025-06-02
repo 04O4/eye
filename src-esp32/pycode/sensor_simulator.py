@@ -2,8 +2,8 @@ import requests
 import time
 import math
 
-URL = "http://127.0.0.1:8000/api/post"
-DEV_UUID = "5b6d2f91b3e8d6cfc9a1be4fd3c2aa8e17f6a3b947ebd8c65b3f9d2484c7e12a"
+URL = "http://10.0.13.219:8000/api/post"
+DEV_UUID = "0000000000000000000000000000000000000000000000000000000000000001"
 DEV_MAC = "00:11:22:33:44:55"
 
 # Stałe do symulacji czasu
@@ -32,7 +32,7 @@ def generate_sensor_data(t):
     mlx90614 = {
         "name": "mlx90614",
         "readings": {
-            "temperature": round(math.sin(0.12 * t) * 2 + 21, 2),
+            "object_temperature": round(math.sin(0.12 * t) * 2 + 21, 2),
         }
     }
     return [ens160, sen22396, mlx90614]

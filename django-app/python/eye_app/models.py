@@ -10,7 +10,7 @@ from datetime import datetime
 
 class SensorDevice(models.Model):
     device_uuid = models.CharField(max_length=64, unique=True)
-    ip = models.CharField(max_length=50, unique=True, default="0.0.0.0")
+    ip = models.CharField(max_length=50, unique=False, default="-", blank=True, null=True)
     key = models.CharField(max_length=64)
     last_seen = models.DateTimeField(default=timezone.now)
     description = models.CharField(max_length=255, blank=True, null=True)
