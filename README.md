@@ -14,7 +14,7 @@
 5) cd eye
 6) python -m venv .venv
 7) .\.venv\Scripts\activate 
-8) python -m pip install django pytz pycryptodome mysqlclient
+8) python -m pip install django pytz pycryptodome mysqlclient uvicorn daphne
 9) python django-app/python/manage.py makemigrations
 10) python django-app/python/manage.py createsuperuser
 11) python django-app/python/manage.py migrate
